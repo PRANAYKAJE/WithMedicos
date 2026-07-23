@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WithMedicos - Premium Admin Dashboard UI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        tealBrand: '#25C4C4',
+                        tealHover: '#1EB0B0',
+                        blueBrand: '#276EF1',
+                        darkBg: '#0F172A',
+                        darkCard: '#1E293B',
+                        darkSidebar: '#111827',
+                        darkBorder: '#334155'
+                    },
+                    borderRadius: {
+                        '2xl': '16px',
+                        '3xl': '24px'
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+                        'glow': '0 0 20px rgba(37, 196, 196, 0.25)'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 9999px;
+        }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.4);
+        }
+        .custom-gradient-banner {
+            background: linear-gradient(135deg, rgba(37, 196, 196, 0.15) 0%, rgba(39, 110, 241, 0.15) 100%);
+            border: 1px solid rgba(37, 196, 196, 0.3);
+        }
+    </style>
+</head>
+
+<body x-data="adminApp()" :class="{ 'dark': darkMode, 'light': !darkMode }" class="bg-darkBg dark:bg-darkBg light:bg-slate-50 text-slate-100 light:text-slate-800 transition-colors duration-300 min-h-screen flex flex-col font-sans overflow-x-hidden">
+
+    <div class="flex h-screen overflow-hidden">
+
+        <!-- ================= SIDEBAR ================= -->
+        <aside 
+            :class="sidebarOpen ? 'w-64' : 'w-20'" 
+            class="bg-darkSidebar dark:bg-darkSidebar light:bg-white border-r border-darkBorder dark:border-darkBorder light:border-slate-200 flex flex-col justify-between transition-all duration-300 ease-in-out z-30 relative shrink-0">
+            
+            <!-- Sidebar Header / Logo -->
+            <div class="p-4 flex items-center justify-between border-b border-darkBorder/50 dark:border-darkBorder/50 light:border-slate-100">
+                <div class="flex items-center space-x-3 overflow-hidden cursor-pointer" @click="currentTab = 'dashboard'">
+                    <!-- Embedded SVG Logo matching WithMedicos Brand -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-tealBrand to-blueBrand flex items-center justify-center shrink-0 shadow-glow">
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div x-show="sidebarOpen" x-transition class="whitespace-nowrap">
+                        <span class="text-lg font-bold tracking-tight text-white light:text-slate-900">With<span class="text-tealBrand">Medicos</span></span>
+                        <p class="text-[10px] uppercase font-semibold tracking-wider text-slate-400 -mt-1">Guidance Academy</p>
+                    </div>
+                </div>
+                <button @click="sidebarOpen = !sidebarOpen" class="text-slate-400 hover:text-white dark:hover:text-white light:hover:text-slate-900 focus:outline-none p-1.5 rounded-lg hover:bg-slate-800/50 dark:hover:bg-slate-800/50 light:hover:bg-slate-100">
+                    <i :class="sidebarOpen ? 'fa-chevron-left' : 'fa-chevron-right'" class="fa-solid text-xs"></i>
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto scrollbar-thin px-3 py-4 space-y-1">
+                <template x-for="item in navItems" :key="item.id">
+                    <button 
+                        @click="currentTab = item.id"
+                        :class="currentTab === item.id ? 'bg-gradient-to-r from-tealBrand/20 to-blueBrand/10 text-tealBrand border-l-4 border-tealBrand font-semibold' : 'text-slate-400 dark:text-slate-400 light:text-slate-600 hover:bg-slate-800/40 dark:hover:bg-slate-800/40 light:hover:bg-slate-100 hover:text-slate-200 dark:hover:text-slate-200 light:hover:text-slate-900'"
+                        class="w-full flex items-center space-x-3 px-3 py-2.5 rounded-xl transition-all duration-200 group text-sm relative">
+                        <i :class="item.icon" class="text-base w-5 text-center transition-transform group-hover:scale-110"></i>
+                        <span x-show="sidebarOpen" x-transition class="truncate" x-text="item.label"></span>
+                        <span x-show="!sidebarOpen" class="sr-only" x-text="item.label"></span>
+                        <!-- Badge counter -->
+                        <span x-show="item.badge && sidebarOpen" x-text="item.badge" class="ml-auto bg-tealBrand/20 text-tealBrand text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+                    </button>
+                </template>
+            </nav>
+
+            <!-- Admin Mini Profile Footer -->
+            <div class="p-3 border-t border-darkBorder/50 dark:border-darkBorder/50 light:border-slate-100">
+                <div class="flex items-center space-x-3 p-2 rounded-xl bg-slate-800/30 dark:bg-slate-800/30 light:bg-slate-100">
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Admin" class="w-9 h-9 rounded-full object-cover border border-tealBrand/50 shrink-0">
+                    <div x-show="sidebarOpen" x-transition class="overflow-hidden">
+                        <h4 class="text-xs font-bold text-white light:text-slate-900 truncate">Dr. Rajesh Sharma</h4>
+                        <p class="text-[10px] text-tealBrand font-medium">Super Admin</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= MAIN CONTENT AREA ================= -->
+        <div class="flex-1 flex flex-col h-full overflow-hidden bg-darkBg dark:bg-darkBg light:bg-slate-50">
+
+            <!-- Top Sticky Navbar -->
+            <header class="h-[70px] bg-darkSidebar/80 dark:bg-darkSidebar/80 light:bg-white/80 backdrop-blur-md border-b border-darkBorder dark:border-darkBorder light:border-slate-200 px-6 flex items-center justify-between z-20 shrink-0">
+                <!-- Breadcrumb & Search -->
+                <div class="flex items-center space-x-4 flex-1 max-w-xl">
+                    <div class="flex items-center space-x-2 text-xs text-slate-400">
+                        <i class="fa-solid fa-house text-tealBrand"></i>
+                        <span>/</span>
+                        <span class="capitalize font-semibold text-white light:text-slate-900" x-text="currentTab.replace('-', ' ')"></span>
+                    </div>
+
+                    <div class="relative flex-1 hidden md:block">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input 
+                            type="text" 
+                            @focus="searchModalOpen = true"
+                            placeholder="Search students, NEET tests, courses, doctors... (Cmd + K)"
+                            class="w-full bg-slate-800/50 dark:bg-slate-800/50 light:bg-slate-100 border border-darkBorder/60 dark:border-darkBorder/60 light:border-slate-200 rounded-xl pl-9 pr-4 py-1.5 text-xs text-slate-200 light:text-slate-800 placeholder-slate-400 focus:outline-none focus:border-tealBrand transition">
+                    </div>
+                </div>
+
+                <!-- Right Navbar Actions -->
+                <div class="flex items-center space-x-3">
+                    <!-- Quick Search Trigger Mobile -->
+                    <button @click="searchModalOpen = true" class="md:hidden p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800/50">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <!-- Language Selector -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs bg-slate-800/40 dark:bg-slate-800/40 light:bg-slate-100 text-slate-300 light:text-slate-700 hover:bg-slate-800">
+                            <i class="fa-solid fa-globe text-tealBrand"></i>
+                            <span class="font-medium">ENG</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-32 bg-darkCard dark:bg-darkCard light:bg-white border border-darkBorder rounded-xl shadow-xl py-1 z-50 text-xs">
+                            <a href="#" class="block px-3 py-1.5 hover:bg-slate-700/50 text-slate-200 light:text-slate-800">English</a>
+                            <a href="#" class="block px-3 py-1.5 hover:bg-slate-700/50 text-slate-200 light:text-slate-800">Hindi (हिंदी)</a>
+                            <a href="#" class="block px-3 py-1.5 hover:bg-slate-700/50 text-slate-200 light:text-slate-800">Marathi (मराठी)</a>
+                        </div>
+                    </div>
+
+                    <!-- Theme Switcher -->
+                    <button @click="darkMode = !darkMode" class="p-2 text-slate-300 light:text-slate-700 hover:text-tealBrand rounded-xl bg-slate-800/40 dark:bg-slate-800/40 light:bg-slate-100 transition" title="Toggle Light/Dark Theme">
+                        <i :class="darkMode ? 'fa-sun text-yellow-400' : 'fa-moon text-indigo-600'" class="fa-solid"></i>
+                    </button>
+
+                    <!-- Messages -->
+                    <button class="relative p-2 text-slate-300 light:text-slate-700 hover:text-tealBrand rounded-xl bg-slate-800/40 dark:bg-slate-800/40 light:bg-slate-100 transition">
+                        <i class="fa-regular fa-envelope"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-blueBrand rounded-full"></span>
+                    </button>
+
+                    <!-- Notification Bell -->
+                    <button @click="currentTab = 'notifications'" class="relative p-2 text-slate-300 light:text-slate-700 hover:text-tealBrand rounded-xl bg-slate-800/40 dark:bg-slate-800/40 light:bg-slate-100 transition">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-tealBrand rounded-full animate-ping"></span>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-tealBrand rounded-full"></span>
+                    </button>
+
+                    <!-- User Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button @click="open = !open" class="flex items-center space-x-2 pl-2 focus:outline-none">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" class="w-8 h-8 rounded-full border border-tealBrand/60 object-cover">
+                            <span class="hidden lg:block text-xs font-semibold text-white light:text-slate-900">Dr. Rajesh</span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+                        </button>
+                        <div x-show="open" @click.outside="open = false" x-transition class="absolute right-0 mt-2 w-48 bg-darkCard dark:bg-darkCard light:bg-white border border-darkBorder dark:border-darkBorder light:border-slate-200 rounded-2xl shadow-xl py-2 z-50 text-xs">
+                            <div class="px-4 py-2 border-b border-darkBorder/40">
+                                <p class="font-bold text-white light:text-slate-900">Dr. Rajesh Sharma</p>
+                                <p class="text-[10px] text-tealBrand">admin@withmedicos.com</p>
+                            </div>
+                            <a href="#" @click="currentTab = 'settings'; open = false" class="block px-4 py-2 hover:bg-slate-700/50 text-slate-300 light:text-slate-700"><i class="fa-solid fa-user-gear mr-2"></i> Profile & Account</a>
+                            <a href="#" @click="currentTab = 'settings'; open = false" class="block px-4 py-2 hover:bg-slate-700/50 text-slate-300 light:text-slate-700"><i class="fa-solid fa-sliders mr-2"></i> System Settings</a>
+                            <div class="border-t border-darkBorder/40 my-1"></div>
+                            <a href="#" @click="triggerToast('Logged out successfully'); open = false" class="block px-4 py-2 text-red-400 hover:bg-red-500/10"><i class="fa-solid fa-right-from-bracket mr-2"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Scrollable Main View Dashboard Body -->
+            <main class="flex-1 overflow-y-auto scrollbar-thin p-6 space-y-6">
+
+                <!-- ================= 1. DASHBOARD OVERVIEW ================= -->
+                <div x-show="currentTab === 'dashboard'" x-transition class="space-y-6">
+
+                    <!-- Section 1: Welcome Banner -->
+                    <div class="custom-gradient-banner rounded-2xl p-6 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div class="space-y-2 z-10">
+                            <div class="flex items-center space-x-2">
+                                <span class="bg-tealBrand/20 text-tealBrand text-xs px-3 py-1 rounded-full font-bold uppercase tracking-wider">Enterprise Admin</span>
+                                <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> <span x-text="currentFormattedDate"></span></span>
+                            </div>
+                            <h1 class="text-2xl md:text-3xl font-extrabold text-white light:text-slate-900 tracking-tight">Welcome Back, Dr. Rajesh Sharma 👋</h1>
+                            <p class="text-sm text-slate-300 light:text-slate-600 max-w-2xl">
+                                WithMedicos student registrations are up <span class="text-tealBrand font-semibold">+24.8%</span> this month. You have <span class="text-yellow-400 font-semibold">18 pending mock test reviews</span> and <span class="text-blueBrand font-semibold">142 new career counselling requests</span>.
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5 z-10">
+                            <button @click="openModal('addCourse')" class="bg-tealBrand hover:bg-tealHover text-slate-900 font-bold px-4 py-2.5 rounded-xl text-xs flex items-center space-x-2 transition shadow-glow">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Course</span>
+                            </button>
+                            <button @click="openModal('uploadVideo')" class="bg-slate-800 dark:bg-slate-800 light:bg-white hover:bg-slate-700 text-white light:text-slate-800 font-medium px-4 py-2.5 rounded-xl text-xs border border-darkBorder flex items-center space-x-2 transition">
+                                <i class="fa-solid fa-video"></i>
+                                <span>Upload Video</span>
+                            </button>
+                            <button @click="openModal('createMockTest')" class="bg-blueBrand hover:bg-blue-600 text-white font-medium px-4 py-2.5 rounded-xl text-xs flex items-center space-x-2 transition">
+                                <i class="fa-solid fa-file-pen"></i>
+                                <span>Create Mock Test</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: KPI Cards Grid (8 Cards) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <template x-for="kpi in kpiCards" :key="kpi.title">
+                            <div @click="kpi.action ? currentTab = kpi.action : null" class="glass-card p-5 rounded-2xl border border-darkBorder/60 hover:border-tealBrand/50 transition-all duration-300 hover:-translate-y-1 cursor-pointer group">
+                                <div class="flex items-center justify-between">
+                                    <div :class="kpi.bgColor" class="w-11 h-11 rounded-xl flex items-center justify-center text-lg">
+                                        <i :class="[kpi.icon, kpi.iconColor]"></i>
+                                    </div>
+                                    <span :class="kpi.isUp ? 'text-emerald-400 bg-emerald-500/10' : 'text-rose-400 bg-rose-500/10'" class="text-xs font-bold px-2 py-0.5 rounded-full flex items-center space-x-1">
+                                        <i :class="kpi.isUp ? 'fa-arrow-up' : 'fa-arrow-down'" class="fa-solid text-[10px]"></i>
+                                        <span x-text="kpi.change"></span>
+                                    </span>
+                                </div>
+                                <div class="mt-4">
+                                    <h3 class="text-2xl font-extrabold text-white light:text-slate-900 tracking-tight" x-text="kpi.value"></h3>
+                                    <p class="text-xs font-medium text-slate-400 mt-1" x-text="kpi.title"></p>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-2" x-text="kpi.subtitle"></p>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Section 3 & 4: Charts Row 1 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Student Analytics (Line Chart) -->
+                        <div class="lg:col-span-7 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-white light:text-slate-900">Student Enrollment Growth</h3>
+                                    <p class="text-xs text-slate-400">Daily registrations across NEET, Medical & MPSC streams</p>
+                                </div>
+                                <select class="bg-slate-800 dark:bg-slate-800 light:bg-slate-100 border border-darkBorder text-xs rounded-xl px-3 py-1.5 text-slate-300">
+                                    <option>Monthly (2026)</option>
+                                    <option>Weekly</option>
+                                    <option>Yearly</option>
+                                </select>
+                            </div>
+                            <div class="h-64 relative">
+                                <canvas id="studentChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Revenue Analytics (Bar Chart) -->
+                        <div class="lg:col-span-5 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-bold text-white light:text-slate-900">Revenue by Exam Stream</h3>
+                                    <p class="text-xs text-slate-400">Total course fee collection in ₹ Lacs</p>
+                                </div>
+                                <button class="text-xs text-tealBrand hover:underline">Export CSV</button>
+                            </div>
+                            <div class="h-64 relative">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 5 & 6: Charts Row 2 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Most Purchased Courses (Pie Chart) -->
+                        <div class="lg:col-span-6 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <h3 class="text-base font-bold text-white light:text-slate-900 mb-1">Most Enrolled Course Categories</h3>
+                            <p class="text-xs text-slate-400 mb-4">Share of total active subscriptions</p>
+                            <div class="h-60 relative flex items-center justify-center">
+                                <canvas id="categoryPieChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Watch Time Analytics (Doughnut) -->
+                        <div class="lg:col-span-6 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <h3 class="text-base font-bold text-white light:text-slate-900 mb-1">Student Engagement & Watch Hours</h3>
+                            <p class="text-xs text-slate-400 mb-4">Average watch time per student: <span class="text-tealBrand font-bold">2.4 Hrs/Day</span></p>
+                            <div class="h-60 relative flex items-center justify-center">
+                                <canvas id="watchTimeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 7 & 8: Recent Activities & Upcoming Events -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Recent Activities Timeline -->
+                        <div class="lg:col-span-7 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-white light:text-slate-900"><i class="fa-solid fa-clock-rotate-left text-tealBrand mr-2"></i>Live Activity Feed</h3>
+                                <button @click="triggerToast('Activities refreshed')" class="text-xs text-slate-400 hover:text-white"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+                            </div>
+                            <div class="space-y-4">
+                                <template x-for="act in recentActivities" :key="act.id">
+                                    <div class="flex items-start space-x-3 text-xs border-b border-darkBorder/30 pb-3 last:border-0 last:pb-0">
+                                        <div :class="act.bg" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+                                            <i :class="[act.icon, act.color]" class="text-xs"></i>
+                                        </div>
+                                        <div class="flex-1">
+                                            <p class="text-slate-200 light:text-slate-800 font-medium" x-html="act.text"></p>
+                                            <span class="text-[10px] text-slate-400" x-text="act.time"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Events & Test Calendar -->
+                        <div class="lg:col-span-5 glass-card p-6 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-base font-bold text-white light:text-slate-900"><i class="fa-regular fa-calendar-check text-blueBrand mr-2"></i>Upcoming Exam Events</h3>
+                                <button @click="openModal('createExam')" class="text-xs bg-tealBrand/10 text-tealBrand px-2.5 py-1 rounded-lg hover:bg-tealBrand/20">+ Add</button>
+                            </div>
+                            <div class="space-y-3">
+                                <template x-for="event in upcomingEvents" :key="event.title">
+                                    <div class="p-3 rounded-xl bg-slate-800/40 dark:bg-slate-800/40 light:bg-slate-100 border border-darkBorder/40 flex items-center justify-between">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="w-10 h-10 rounded-xl bg-tealBrand/10 border border-tealBrand/30 flex flex-col items-center justify-center text-tealBrand font-bold text-xs">
+                                                <span x-text="event.day" class="leading-none"></span>
+                                                <span x-text="event.month" class="text-[9px] uppercase leading-tight text-slate-400"></span>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-bold text-xs text-white light:text-slate-900" x-text="event.title"></h4>
+                                                <p class="text-[10px] text-slate-400" x-text="event.students + ' Registered'"></p>
+                                            </div>
+                                        </div>
+                                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blueBrand/20 text-blueBrand" x-text="event.status"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 9: Quick Action Grid -->
+                    <div class="glass-card p-6 rounded-2xl border border-darkBorder/60">
+                        <h3 class="text-base font-bold text-white light:text-slate-900 mb-4"><i class="fa-solid fa-bolt text-yellow-400 mr-2"></i>Admin Quick Shortcuts</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                            <button @click="openModal('uploadVideo')" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-cloud-arrow-up text-tealBrand text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Upload Video</span>
+                            </button>
+                            <button @click="openModal('addCourse')" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-book-medical text-blueBrand text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Create Course</span>
+                            </button>
+                            <button @click="openModal('createMockTest')" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-vial text-purple-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Create Quiz</span>
+                            </button>
+                            <button @click="openModal('sendNotification')" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-paper-plane text-emerald-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Push Notice</span>
+                            </button>
+                            <button @click="openModal('createExam')" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-graduation-cap text-yellow-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Add Exam</span>
+                            </button>
+                            <button @click="currentTab = 'reports'" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-chart-pie text-pink-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Reports</span>
+                            </button>
+                            <button @click="currentTab = 'payments'" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-credit-card text-cyan-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Payments</span>
+                            </button>
+                            <button @click="currentTab = 'career-guidance'" class="p-3 rounded-xl bg-slate-800/60 dark:bg-slate-800/60 light:bg-slate-100 hover:bg-tealBrand/20 border border-darkBorder/60 hover:border-tealBrand transition text-center group">
+                                <i class="fa-solid fa-user-doctor text-orange-400 text-lg group-hover:scale-110 transition-transform"></i>
+                                <span class="block text-xs font-semibold text-slate-200 light:text-slate-800 mt-2">Guidance</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section 10: Recent Students Table -->
+                    <div class="glass-card rounded-2xl border border-darkBorder/60 overflow-hidden">
+                        <div class="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-darkBorder/60">
+                            <div>
+                                <h3 class="text-base font-bold text-white light:text-slate-900">Recently Enrolled Students</h3>
+                                <p class="text-xs text-slate-400">Live student signups and course subscriptions</p>
+                            </div>
+                            <div class="flex items-center space-x-2 w-full md:w-auto">
+                                <input type="text" x-model="studentSearchQuery" placeholder="Filter students..." class="bg-slate-800/80 border border-darkBorder rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-tealBrand">
+                                <button @click="currentTab = 'students'" class="text-xs bg-tealBrand/10 text-tealBrand hover:bg-tealBrand/20 px-3 py-1.5 rounded-xl font-semibold">View All Students →</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-800/40 text-slate-400 text-[11px] uppercase font-bold tracking-wider border-b border-darkBorder/60">
+                                        <th class="p-4">Student</th>
+                                        <th class="p-4">Target Exam / Course</th>
+                                        <th class="p-4">Payment</th>
+                                        <th class="p-4">Status</th>
+                                        <th class="p-4">Last Login</th>
+                                        <th class="p-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-darkBorder/40 text-xs text-slate-300">
+                                    <template x-for="st in filteredStudents.slice(0, 5)" :key="st.id">
+                                        <tr class="hover:bg-slate-800/30 transition">
+                                            <td class="p-4 flex items-center space-x-3">
+                                                <img :src="st.avatar" class="w-8 h-8 rounded-full object-cover border border-tealBrand/40">
+                                                <div>
+                                                    <p class="font-bold text-white light:text-slate-900" x-text="st.name"></p>
+                                                    <p class="text-[10px] text-slate-400" x-text="st.email"></p>
+                                                </div>
+                                            </td>
+                                            <td class="p-4">
+                                                <span class="font-semibold text-slate-200" x-text="st.course"></span>
+                                                <p class="text-[10px] text-tealBrand" x-text="st.examCategory"></p>
+                                            </td>
+                                            <td class="p-4 font-semibold text-emerald-400" x-text="'₹' + st.amountPaid"></td>
+                                            <td class="p-4">
+                                                <span :class="st.status === 'Active' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'" class="px-2 py-0.5 rounded-full text-[10px] font-bold" x-text="st.status"></span>
+                                            </td>
+                                            <td class="p-4 text-slate-400 text-[11px]" x-text="st.lastLogin"></td>
+                                            <td class="p-4 text-right space-x-2">
+                                                <button @click="viewStudentDetail(st)" class="p-1.5 rounded-lg bg-slate-800 hover:text-tealBrand text-slate-400"><i class="fa-solid fa-eye"></i></button>
+                                                <button @click="triggerToast('Editing student ' + st.name)" class="p-1.5 rounded-lg bg-slate-800 hover:text-blueBrand text-slate-400"><i class="fa-solid fa-pen"></i></button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section 11: Platform Performance Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">Server Status</span>
+                            <p class="text-xs font-bold text-emerald-400 mt-1"><i class="fa-solid fa-circle text-[8px] mr-1"></i>99.98% Online</p>
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">AWS Storage</span>
+                            <p class="text-xs font-bold text-white mt-1">4.2 TB / 10 TB</p>
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">Video CDN</span>
+                            <p class="text-xs font-bold text-tealBrand mt-1">12 Gbps Live</p>
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">API Latency</span>
+                            <p class="text-xs font-bold text-emerald-400 mt-1">28 ms</p>
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">WhatsApp Queue</span>
+                            <p class="text-xs font-bold text-blueBrand mt-1">0 Pending</p>
+                        </div>
+                        <div class="glass-card p-3 rounded-2xl border border-darkBorder/60 text-center">
+                            <span class="text-[10px] text-slate-400 uppercase font-semibold">Razorpay Success</span>
+                            <p class="text-xs font-bold text-emerald-400 mt-1">98.4%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 2. VIDEO COURSES MODULE ================= -->
+                <div x-show="currentTab === 'video-courses'" x-transition class="space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white light:text-slate-900">Video Courses & Hierarchy Manager</h2>
+                            <p class="text-xs text-slate-400">Manage Category → Course → Subject → Chapter → Topics & Video Playlists</p>
+                        </div>
+                        <button @click="openModal('addCourse')" class="bg-tealBrand hover:bg-tealHover text-slate-900 font-bold px-4 py-2 rounded-xl text-xs flex items-center space-x-2">
+                            <i class="fa-solid fa-plus"></i><span>Create New Course</span>
+                        </button>
+                    </div>
+
+                    <!-- Filter pills -->
+                    <div class="flex items-center space-x-2 overflow-x-auto pb-2 scrollbar-thin">
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-tealBrand text-slate-900 font-bold">All (42)</button>
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">NEET UG</button>
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">Next/PG Medical</button>
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">B.Sc Nursing</button>
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">MPSC Medical Officer</button>
+                        <button class="px-3 py-1.5 rounded-xl text-xs bg-slate-800 text-slate-300 hover:bg-slate-700">UPSC CMS</button>
+                    </div>
+
+                    <!-- Course Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <template x-for="course in coursesList" :key="course.id">
+                            <div class="glass-card rounded-2xl border border-darkBorder/60 overflow-hidden hover:border-tealBrand/50 transition duration-300 flex flex-col justify-between">
+                                <div>
+                                    <div class="relative h-40 bg-slate-800">
+                                        <img :src="course.thumbnail" class="w-full h-full object-cover">
+                                        <span class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-tealBrand text-[10px] font-bold px-2.5 py-1 rounded-lg" x-text="course.category"></span>
+                                        <button @click="openVideoPreview(course)" class="absolute inset-0 m-auto w-12 h-12 rounded-full bg-tealBrand/90 text-slate-900 flex items-center justify-center text-lg shadow-xl hover:scale-110 transition"><i class="fa-solid fa-play ml-1"></i></button>
+                                    </div>
+                                    <div class="p-5 space-y-3">
+                                        <h3 class="font-bold text-white light:text-slate-900 text-base" x-text="course.title"></h3>
+                                        <div class="flex items-center justify-between text-xs text-slate-400">
+                                            <span><i class="fa-regular fa-folder text-tealBrand mr-1"></i><span x-text="course.subjectCount + ' Subjects'"></span></span>
+                                            <span><i class="fa-solid fa-video text-blueBrand mr-1"></i><span x-text="course.videoCount + ' Videos'"></span></span>
+                                            <span><i class="fa-regular fa-clock text-amber-400 mr-1"></i><span x-text="course.totalDuration"></span></span>
+                                        </div>
+                                        <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                                            <div class="bg-tealBrand h-full" :style="'width: ' + course.completionPercentage + '%'"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 border-t border-darkBorder/50 flex items-center justify-between bg-slate-800/20">
+                                    <div>
+                                        <span class="text-xs text-slate-400">Price:</span>
+                                        <span class="text-sm font-bold text-emerald-400 ml-1" x-text="'₹' + course.price"></span>
+                                    </div>
+                                    <div class="space-x-1">
+                                        <button @click="triggerToast('Managing chapters for ' + course.title)" class="px-2.5 py-1 text-xs rounded-lg bg-slate-800 text-slate-300 hover:text-white">Chapters</button>
+                                        <button @click="openModal('uploadVideo')" class="px-2.5 py-1 text-xs rounded-lg bg-tealBrand/20 text-tealBrand hover:bg-tealBrand/30">+ Video</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- ================= 3. EXAMS & SYLLABUS MODULE ================= -->
+                <div x-show="currentTab === 'exams-syllabus'" x-transition class="space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white light:text-slate-900">Competitive Exams & Syllabus Manager</h2>
+                            <p class="text-xs text-slate-400">NEET, UPSC, MPSC, Nursing, Banking, SSC Exam calendars and downloadable PDF syllabus</p>
+                        </div>
+                        <button @click="openModal('createExam')" class="bg-tealBrand hover:bg-tealHover text-slate-900 font-bold px-4 py-2 rounded-xl text-xs">+ Add New Exam</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-8 glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-4">
+                            <h3 class="font-bold text-white text-base">Active Government & Medical Entrance Exams</h3>
+                            <div class="space-y-3">
+                                <template x-for="exam in activeExamsList" :key="exam.name">
+                                    <div class="p-4 rounded-xl bg-slate-800/40 border border-darkBorder/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                        <div class="space-y-1">
+                                            <div class="flex items-center space-x-2">
+                                                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blueBrand/20 text-blueBrand" x-text="exam.code"></span>
+                                                <h4 class="font-bold text-sm text-white" x-text="exam.name"></h4>
+                                            </div>
+                                            <p class="text-xs text-slate-400" x-text="'Exam Date: ' + exam.date + ' | Conducted by: ' + exam.body"></p>
+                                        </div>
+                                        <div class="flex items-center space-x-2 shrink-0">
+                                            <button @click="triggerToast('Downloading official PDF syllabus')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs rounded-xl text-tealBrand"><i class="fa-solid fa-file-pdf mr-1"></i>Syllabus PDF</button>
+                                            <button @click="triggerToast('Editing exam schedule')" class="p-1.5 bg-slate-800 text-slate-400 hover:text-white rounded-xl"><i class="fa-solid fa-gear"></i></button>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-4">
+                            <h3 class="font-bold text-white text-base">Syllabus PDF Uploader</h3>
+                            <div class="border-2 border-dashed border-darkBorder rounded-2xl p-6 text-center hover:border-tealBrand/60 transition cursor-pointer" @click="triggerToast('Upload PDF file browser opened')">
+                                <i class="fa-solid fa-cloud-arrow-up text-3xl text-tealBrand mb-2"></i>
+                                <p class="text-xs font-bold text-white">Drag and drop syllabus PDF here</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Supports NEET, Nursing, MPSC revised syllabus 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 4. MOCK TESTS & QUIZ MODULE ================= -->
+                <div x-show="currentTab === 'mock-tests'" x-transition class="space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white light:text-slate-900">Mock Tests & Question Bank</h2>
+                            <p class="text-xs text-slate-400">Automated MCQ generator, scoring rules, timer settings, and student attempt analytics</p>
+                        </div>
+                        <button @click="openModal('createMockTest')" class="bg-tealBrand hover:bg-tealHover text-slate-900 font-bold px-4 py-2 rounded-xl text-xs">+ Create Mock Test</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <template x-for="test in mockTestsList" :key="test.title">
+                            <div class="glass-card p-5 rounded-2xl border border-darkBorder/60 space-y-3 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-tealBrand/20 text-tealBrand" x-text="test.category"></span>
+                                        <span class="text-xs text-slate-400" x-text="test.duration"></span>
+                                    </div>
+                                    <h3 class="font-bold text-white text-sm mt-2" x-text="test.title"></h3>
+                                    <p class="text-xs text-slate-400 mt-1" x-text="test.questions + ' Questions | Total Marks: ' + test.marks"></p>
+                                </div>
+                                <div class="pt-3 border-t border-darkBorder/40 flex items-center justify-between">
+                                    <span class="text-xs text-slate-300" x-text="test.attempts + ' Attempts'"></span>
+                                    <button @click="triggerToast('Opening question editor for ' + test.title)" class="text-xs font-bold text-tealBrand hover:underline">Edit Questions →</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- ================= 5. DAILY QUIZ MODULE ================= -->
+                <div x-show="currentTab === 'daily-quiz'" x-transition class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Daily Rapid Fire Quiz Engine</h2>
+                            <p class="text-xs text-slate-400">10-Question daily streak challenges for NEET & MPSC aspirants</p>
+                        </div>
+                        <button @click="triggerToast('Publishing today\'s daily quiz')" class="bg-emerald-500 text-slate-900 font-bold text-xs px-4 py-2 rounded-xl">Publish Today's Quiz</button>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-4">
+                        <h3 class="font-bold text-white text-base">Today's Active Quiz: "NEET Biology Human Physiology"</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
+                            <div class="p-3 bg-slate-800/40 rounded-xl">
+                                <span class="text-xs text-slate-400">Active Participants</span>
+                                <p class="text-xl font-bold text-tealBrand">3,842</p>
+                            </div>
+                            <div class="p-3 bg-slate-800/40 rounded-xl">
+                                <span class="text-xs text-slate-400">Avg Score</span>
+                                <p class="text-xl font-bold text-blueBrand">7.8 / 10</p>
+                            </div>
+                            <div class="p-3 bg-slate-800/40 rounded-xl">
+                                <span class="text-xs text-slate-400">Highest Streak</span>
+                                <p class="text-xl font-bold text-amber-400">42 Days</p>
+                            </div>
+                            <div class="p-3 bg-slate-800/40 rounded-xl">
+                                <span class="text-xs text-slate-400">Completion Rate</span>
+                                <p class="text-xl font-bold text-emerald-400">92%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 6. NOTIFICATIONS MODULE ================= -->
+                <div x-show="currentTab === 'notifications'" x-transition class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Push & In-App Notification Center</h2>
+                            <p class="text-xs text-slate-400">Broadcast exam alerts, test releases, and motivational banners</p>
+                        </div>
+                        <button @click="openModal('sendNotification')" class="bg-tealBrand text-slate-900 font-bold text-xs px-4 py-2 rounded-xl">+ Compose Notification</button>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border border-darkBorder/60">
+                        <h3 class="font-bold text-white text-base mb-4">Notification Dispatch Log</h3>
+                        <div class="space-y-3">
+                            <template x-for="notif in notificationLogs" :key="notif.title">
+                                <div class="p-4 rounded-xl bg-slate-800/40 border border-darkBorder/40 flex items-center justify-between">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-9 h-9 rounded-xl bg-tealBrand/20 text-tealBrand flex items-center justify-center">
+                                            <i class="fa-solid fa-bell text-xs"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-xs text-white" x-text="notif.title"></h4>
+                                            <p class="text-[11px] text-slate-400" x-text="notif.target + ' • ' + notif.sentTime"></p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-bold text-emerald-400" x-text="notif.reach + ' Delivered'"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 7. CAREER GUIDANCE MODULE ================= -->
+                <div x-show="currentTab === 'career-guidance'" x-transition class="space-y-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Medical & Govt Career Guidance Hub</h2>
+                            <p class="text-xs text-slate-400">1-on-1 Doctor Mentorships, WhatsApp Consultations & Career Path Articles</p>
+                        </div>
+                        <button @click="triggerToast('Connecting WhatsApp Business Gateway')" class="bg-emerald-500 text-slate-900 font-bold text-xs px-4 py-2 rounded-xl"><i class="fa-brands fa-whatsapp mr-2"></i>WhatsApp Gateway Active</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=100&auto=format&fit=crop&q=80" class="w-12 h-12 rounded-xl object-cover">
+                                <div>
+                                    <h3 class="font-bold text-sm text-white">Dr. Ananya Deshmukh</h3>
+                                    <p class="text-xs text-tealBrand">Senior NEET MBBS Mentor</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-3">28 Pending 1-on-1 Career Counselling Calls</p>
+                            <button @click="triggerToast('Opening Mentorship Appointments')" class="mt-4 w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl">View Schedule</button>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=100&auto=format&fit=crop&q=80" class="w-12 h-12 rounded-xl object-cover">
+                                <div>
+                                    <h3 class="font-bold text-sm text-white">Prof. K. K. Patil</h3>
+                                    <p class="text-xs text-blueBrand">MPSC / UPSC Medical Advisor</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-3">14 MPSC Officer Eligibility Enquiries</p>
+                            <button @click="triggerToast('Opening Mentorship Appointments')" class="mt-4 w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl">View Schedule</button>
+                        </div>
+
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <div class="flex items-center space-x-3">
+                                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=100&auto=format&fit=crop&q=80" class="w-12 h-12 rounded-xl object-cover">
+                                <div>
+                                    <h3 class="font-bold text-sm text-white">Dr. Vikramaditya</h3>
+                                    <p class="text-xs text-purple-400">Nursing & Pharmacy Career Head</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 mt-3">19 Abroad Medical Entrance Guidance</p>
+                            <button @click="triggerToast('Opening Mentorship Appointments')" class="mt-4 w-full py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white rounded-xl">View Schedule</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 8. STUDENTS CRM MODULE ================= -->
+                <div x-show="currentTab === 'students'" x-transition class="space-y-6">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Students Directory & Profile CRM</h2>
+                            <p class="text-xs text-slate-400">Full student history, watch time analytics, mock scorecards, and subscription control</p>
+                        </div>
+                        <input type="text" x-model="studentSearchQuery" placeholder="Search by name, phone or email..." class="bg-slate-800 border border-darkBorder rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-tealBrand w-full md:w-64">
+                    </div>
+
+                    <div class="glass-card rounded-2xl border border-darkBorder/60 overflow-hidden">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800/60 text-slate-400 text-[11px] uppercase font-bold tracking-wider">
+                                    <th class="p-4">Student Profile</th>
+                                    <th class="p-4">Phone / City</th>
+                                    <th class="p-4">Enrolled Course</th>
+                                    <th class="p-4">Watch Hrs</th>
+                                    <th class="p-4">Avg Quiz Score</th>
+                                    <th class="p-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-darkBorder/40 text-xs text-slate-300">
+                                <template x-for="st in filteredStudents" :key="st.id">
+                                    <tr class="hover:bg-slate-800/30 transition">
+                                        <td class="p-4 flex items-center space-x-3">
+                                            <img :src="st.avatar" class="w-9 h-9 rounded-full object-cover border border-tealBrand/40">
+                                            <div>
+                                                <p class="font-bold text-white" x-text="st.name"></p>
+                                                <p class="text-[10px] text-slate-400" x-text="st.email"></p>
+                                            </div>
+                                        </td>
+                                        <td class="p-4">
+                                            <p class="text-slate-200" x-text="st.phone"></p>
+                                            <p class="text-[10px] text-slate-400" x-text="st.city"></p>
+                                        </td>
+                                        <td class="p-4 font-semibold text-tealBrand" x-text="st.course"></td>
+                                        <td class="p-4 font-bold text-white" x-text="st.watchHours + ' hrs'"></td>
+                                        <td class="p-4 font-bold text-emerald-400" x-text="st.quizScore + '%'"></td>
+                                        <td class="p-4 text-right space-x-2">
+                                            <button @click="viewStudentDetail(st)" class="px-2.5 py-1 bg-tealBrand/20 text-tealBrand rounded-lg font-bold">View Profile</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ================= 9. PAYMENTS & REVENUE MODULE ================= -->
+                <div x-show="currentTab === 'payments'" x-transition class="space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-white">Payment Transactions & Razorpay Gateway</h2>
+                            <p class="text-xs text-slate-400">Automated invoices, GST receipts, refunds and coupon code management</p>
+                        </div>
+                        <button @click="triggerToast('Exporting GST Financial Statement')" class="bg-blueBrand text-white font-bold text-xs px-4 py-2 rounded-xl"><i class="fa-solid fa-download mr-2"></i>Download GST Statement</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <span class="text-xs text-slate-400">Total Revenue (This Month)</span>
+                            <h3 class="text-2xl font-extrabold text-emerald-400 mt-1">₹ 28,45,200</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">+18.4% from previous month</p>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <span class="text-xs text-slate-400">Active Coupons</span>
+                            <h3 class="text-2xl font-extrabold text-tealBrand mt-1">NEET2026 (20% OFF)</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">Used 1,240 times this week</p>
+                        </div>
+                        <div class="glass-card p-5 rounded-2xl border border-darkBorder/60">
+                            <span class="text-xs text-slate-400">Refund Requests</span>
+                            <h3 class="text-2xl font-extrabold text-yellow-400 mt-1">2 Pending</h3>
+                            <p class="text-[10px] text-slate-400 mt-1">Avg Resolution Time: 2 Hrs</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 10. REPORTS & ANALYTICS MODULE ================= -->
+                <div x-show="currentTab === 'reports'" x-transition class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Platform Performance Reports</h2>
+                        <p class="text-xs text-slate-400">Generate executive PDF summaries for course retention, student test accuracy, and teacher ratings</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-3">
+                            <i class="fa-solid fa-file-invoice text-tealBrand text-2xl"></i>
+                            <h3 class="font-bold text-white text-base">Student Course Completion Index</h3>
+                            <p class="text-xs text-slate-400">Deep dive into video drop-off rates, topic-wise comprehension and quiz attempt scores.</p>
+                            <button @click="triggerToast('Generating PDF Report...')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">Generate PDF</button>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-3">
+                            <i class="fa-solid fa-chart-line text-blueBrand text-2xl"></i>
+                            <h3 class="font-bold text-white text-base">Monthly Revenue & Tax Breakdown</h3>
+                            <p class="text-xs text-slate-400">Detailed financial ledger including 18% GST calculation and gateway commission fees.</p>
+                            <button @click="triggerToast('Generating Financial Ledger...')" class="bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs px-4 py-2 rounded-xl">Download Excel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================= 11. SETTINGS MODULE ================= -->
+                <div x-show="currentTab === 'settings'" x-transition class="space-y-6 max-w-4xl">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Platform Settings & Configurations</h2>
+                        <p class="text-xs text-slate-400">WithMedicos brand colors, security, roles, WhatsApp API credentials & audit trail</p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border border-darkBorder/60 space-y-6">
+                        <div class="border-b border-darkBorder pb-4">
+                            <h3 class="font-bold text-white text-sm">Platform Branding & Name</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Platform Name</label>
+                                    <input type="text" value="WithMedicos" class="w-full bg-slate-800 border border-darkBorder rounded-xl px-3 py-2 text-xs text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-slate-400 mb-1">Tagline</label>
+                                    <input type="text" value="Career Guidance Academy" class="w-full bg-slate-800 border border-darkBorder rounded-xl px-3 py-2 text-xs text-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-b border-darkBorder pb-4">
+                            <h3 class="font-bold text-white text-sm">Primary Brand Color</h3>
+                            <div class="flex items-center space-x-3 mt-3">
+                                <div class="w-8 h-8 rounded-xl bg-tealBrand border border-white"></div>
+                                <span class="text-xs font-mono text-tealBrand">#25C4C4 (Teal)</span>
+                                <div class="w-8 h-8 rounded-xl bg-blueBrand border border-white"></div>
+                                <span class="text-xs font-mono text-blueBrand">#276EF1 (Blue)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end">
+                            <button @click="triggerToast('Settings saved successfully')" class="bg-tealBrand text-slate-900 font-bold px-6 py-2 rounded-xl text-xs">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ================= MODALS & DRAWERS ================= -->
+
+    <!-- 1. Search Overlay Modal -->
+    <div x-show="searchModalOpen" x-transition class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-start justify-center pt-20 px-4" style="display: none;">
+        <div @click.outside="searchModalOpen = false" class="bg-darkCard border border-darkBorder w-full max-w-2xl rounded-2xl p-4 shadow-2xl space-y-4">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-tealBrand text-sm"></i>
+                <input type="text" placeholder="Search anything: 'NEET 2026', 'Dr. Sharma', 'Mock Test 4'..." class="w-full bg-slate-800 border border-darkBorder rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-tealBrand" autofocus>
+            </div>
+            <div class="text-xs text-slate-400 space-y-2">
+                <p class="font-semibold text-slate-500 uppercase text-[10px] tracking-wider">Quick Suggestions</p>
+                <div class="flex flex-wrap gap-2">
+                    <button @click="currentTab = 'video-courses'; searchModalOpen = false" class="px-3 py-1 bg-slate-800 hover:bg-tealBrand/20 rounded-lg text-slate-200">📹 NEET Biology Lectures</button>
+                    <button @click="currentTab = 'mock-tests'; searchModalOpen = false" class="px-3 py-1 bg-slate-800 hover:bg-tealBrand/20 rounded-lg text-slate-200">🧪 Mock Test #12 Results</button>
+                    <button @click="currentTab = 'students'; searchModalOpen = false" class="px-3 py-1 bg-slate-800 hover:bg-tealBrand/20 rounded-lg text-slate-200">👨‍🎓 Student Directory</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Add Course Modal -->
+    <div x-show="activeModal === 'addCourse'" x-transition class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4" style="display: none;">
+        <div @click.outside="activeModal = null" class="bg-darkCard border border-darkBorder w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-darkBorder pb-3">
+                <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-book-medical text-tealBrand mr-2"></i>Create New Course</h3>
+                <button @click="activeModal = null" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form @submit.prevent="submitModalForm('Course created successfully!')" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Course Title</label>
+                    <input type="text" required placeholder="e.g. Target NEET 2026 Ultimate Mastery Batch" class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Category</label>
+                        <select class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white">
+                            <option>NEET UG</option>
+                            <option>NEXT / PG Medical</option>
+                            <option>B.Sc Nursing</option>
+                            <option>MPSC Medical Officer</option>
+                            <option>UPSC CMS</option>
+                            <option>Banking & SSC Govt</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Price (₹)</label>
+                        <input type="number" required placeholder="4999" class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Description</label>
+                    <textarea rows="3" placeholder="Brief description of subjects, mock tests and syllabus covered..." class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end space-x-2">
+                    <button type="button" @click="activeModal = null" class="px-4 py-2 bg-slate-800 rounded-xl text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-tealBrand text-slate-900 font-bold rounded-xl">Save Course</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Upload Video Modal -->
+    <div x-show="activeModal === 'uploadVideo'" x-transition class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4" style="display: none;">
+        <div @click.outside="activeModal = null" class="bg-darkCard border border-darkBorder w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-darkBorder pb-3">
+                <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-cloud-arrow-up text-blueBrand mr-2"></i>Upload Recorded Lecture</h3>
+                <button @click="activeModal = null" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form @submit.prevent="submitModalForm('Lecture uploaded to AWS S3 & Transcoded!')" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Target Course</label>
+                    <select class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white">
+                        <option>NEET Biology - Human Anatomy Series</option>
+                        <option>MPSC Officer - Public Health Laws</option>
+                        <option>Nursing Fundamentals - Clinical Procedures</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Video Title</label>
+                    <input type="text" required placeholder="Chapter 4: Cardiovascular Physiology & ECG Analysis" class="w-full bg-slate-800 border border-darkBorder rounded-xl p-2.5 text-white">
+                </div>
+                <div class="border-2 border-dashed border-darkBorder rounded-xl p-6 text-center hover:border-tealBrand cursor-pointer">
+                    <i class="fa-solid fa-film text-2xl text-tealBrand mb-1"></i>
+                    <p class="text-xs font-semibold text-white">Select MP4 video file or drag here</p>
+                    <p class="text-[10px] text-slate-400">Automatic 1080p, 720p, 360p HLS streaming encoding</p>
+                </div>
+                <div class="pt-2 flex justify-end space-x-2">
+                    <button type="button" @click="activeModal = null" class="px-4 py-2 bg-slate-800 rounded-xl text-slate-300">Cancel</button>
+                    <button type="submit" class="px-4 py-2 bg-blueBrand text-white font-bold rounded-xl">Start Encoding & Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. Video Player Preview Modal -->
+    <div x-show="previewCourseModal" x-transition class="fixed inset-0 bg-slate-950/90 backdrop-blur-md z-50 flex items-center justify-center p-4" style="display: none;">
+        <div @click.outside="previewCourseModal = false" class="bg-darkCard border border-darkBorder w-full max-w-3xl rounded-2xl p-4 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between pb-2">
+                <h3 class="text-sm font-bold text-white truncate" x-text="selectedCourseForPreview?.title"></h3>
+                <button @click="previewCourseModal = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="relative aspect-video bg-black rounded-xl overflow-hidden flex items-center justify-center">
+                <img :src="selectedCourseForPreview?.thumbnail" class="w-full h-full object-cover opacity-40">
+                <div class="absolute text-center space-y-2">
+                    <div class="w-16 h-16 rounded-full bg-tealBrand text-slate-900 flex items-center justify-center text-2xl mx-auto shadow-glow cursor-pointer hover:scale-110 transition" @click="triggerToast('Playing course promo video')">
+                        <i class="fa-solid fa-play ml-1"></i>
+                    </div>
+                    <p class="text-xs font-bold text-white">WithMedicos Player (Full HD 1080p)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Student Details Drawer -->
+    <div x-show="studentDrawerOpen" x-transition class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex justify-end" style="display: none;">
+        <div @click.outside="studentDrawerOpen = false" class="w-full max-w-md bg-darkCard border-l border-darkBorder h-full p-6 overflow-y-auto space-y-6">
+            <div class="flex items-center justify-between border-b border-darkBorder pb-4">
+                <h3 class="font-bold text-white text-base">Student 360° Profile</h3>
+                <button @click="studentDrawerOpen = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <template x-if="selectedStudent">
+                <div class="space-y-5">
+                    <div class="flex items-center space-x-4">
+                        <img :src="selectedStudent.avatar" class="w-16 h-16 rounded-full object-cover border-2 border-tealBrand">
+                        <div>
+                            <h4 class="text-lg font-bold text-white" x-text="selectedStudent.name"></h4>
+                            <p class="text-xs text-tealBrand font-semibold" x-text="selectedStudent.course"></p>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400" x-text="selectedStudent.status"></span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="p-3 bg-slate-800/50 rounded-xl">
+                            <span class="text-slate-400 block text-[10px]">Phone</span>
+                            <span class="font-bold text-white" x-text="selectedStudent.phone"></span>
+                        </div>
+                        <div class="p-3 bg-slate-800/50 rounded-xl">
+                            <span class="text-slate-400 block text-[10px]">City</span>
+                            <span class="font-bold text-white" x-text="selectedStudent.city"></span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <h5 class="text-xs font-bold text-slate-300">Learning Performance</h5>
+                        <div class="p-3 bg-slate-800/30 rounded-xl space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Total Video Watch Time:</span>
+                                <span class="font-bold text-white" x-text="selectedStudent.watchHours + ' Hours'"></span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Mock Quiz Accuracy:</span>
+                                <span class="font-bold text-emerald-400" x-text="selectedStudent.quizScore + '%'"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex space-x-2">
+                        <button @click="triggerToast('Opening Direct WhatsApp Chat')" class="flex-1 py-2 bg-emerald-500 text-slate-900 font-bold rounded-xl text-xs"><i class="fa-brands fa-whatsapp mr-1"></i> WhatsApp</button>
+                        <button @click="triggerToast('Subscription Extended 30 Days')" class="flex-1 py-2 bg-blueBrand text-white font-bold rounded-xl text-xs">Extend Validity</button>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Toast Notification Popup -->
+    <div x-show="toastShow" x-transition class="fixed bottom-6 right-6 bg-tealBrand text-slate-950 font-bold px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-2 z-50 text-xs" style="display: none;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <!-- ================= ALPINE.JS & CHART LOGIC ================= -->
+    <script>
+        function adminApp() {
+            return {
+                darkMode: true,
+                sidebarOpen: true,
+                currentTab: 'dashboard',
+                searchModalOpen: false,
+                activeModal: null,
+                previewCourseModal: false,
+                selectedCourseForPreview: null,
+                studentDrawerOpen: false,
+                selectedStudent: null,
+                studentSearchQuery: '',
+                toastShow: false,
+                toastMessage: '',
+
+                currentFormattedDate: new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' }),
+
+                // Navigation Items
+                navItems: [
+                    { id: 'dashboard', label: 'Dashboard', icon: 'fa-solid fa-chart-pie' },
+                    { id: 'video-courses', label: 'Video Courses', icon: 'fa-solid fa-play', badge: '42' },
+                    { id: 'exams-syllabus', label: 'Exams & Syllabus', icon: 'fa-solid fa-graduation-cap' },
+                    { id: 'mock-tests', label: 'Mock Tests', icon: 'fa-solid fa-file-pen', badge: '18' },
+                    { id: 'daily-quiz', label: 'Daily Quiz', icon: 'fa-solid fa-bolt' },
+                    { id: 'notifications', label: 'Notifications', icon: 'fa-solid fa-bell' },
+                    { id: 'career-guidance', label: 'Career Guidance', icon: 'fa-solid fa-user-doctor' },
+                    { id: 'students', label: 'Students', icon: 'fa-solid fa-users' },
+                    { id: 'payments', label: 'Payments', icon: 'fa-solid fa-credit-card' },
+                    { id: 'reports', label: 'Reports', icon: 'fa-solid fa-file-invoice' },
+                    { id: 'settings', label: 'Settings', icon: 'fa-solid fa-gear' },
+                ],
+
+                // 8 KPI Cards Data
+                kpiCards: [
+                    { title: 'Total Registered Students', value: '18,420', change: '+24.8%', isUp: true, icon: 'fa-solid fa-user-graduate', iconColor: 'text-tealBrand', bgColor: 'bg-tealBrand/10', subtitle: 'Across All Streams', action: 'students' },
+                    { title: 'Paid Course Subscriptions', value: '12,950', change: '+18.2%', isUp: true, icon: 'fa-solid fa-circle-check', iconColor: 'text-emerald-400', bgColor: 'bg-emerald-500/10', subtitle: '70.3% Conversion', action: 'payments' },
+                    { title: 'Active Video Courses', value: '42', change: '+4 New', isUp: true, icon: 'fa-solid fa-circle-play', iconColor: 'text-blueBrand', bgColor: 'bg-blueBrand/10', subtitle: '1,420 Total Lectures', action: 'video-courses' },
+                    { title: 'Total Revenue Collected', value: '₹ 84.5 Lacs', change: '+31.4%', isUp: true, icon: 'fa-solid fa-indian-rupee-sign', iconColor: 'text-cyan-400', bgColor: 'bg-cyan-500/10', subtitle: 'FY 2026-27', action: 'payments' },
+                    { title: 'Lectures Uploaded', value: '1,280', change: '+12 wk', isUp: true, icon: 'fa-solid fa-cloud-arrow-up', iconColor: 'text-purple-400', bgColor: 'bg-purple-500/10', subtitle: '1080p HD Format', action: 'video-courses' },
+                    { title: 'Mock Tests Published', value: '148', change: '+8 Active', isUp: true, icon: 'fa-solid fa-vial', iconColor: 'text-amber-400', bgColor: 'bg-amber-500/10', subtitle: 'NEET & Govt Syllabus', action: 'mock-tests' },
+                    { title: 'Upcoming Exam Events', value: '14', change: 'Updated', isUp: true, icon: 'fa-solid fa-calendar-days', iconColor: 'text-rose-400', bgColor: 'bg-rose-500/10', subtitle: 'NEET, MPSC, UPSC', action: 'exams-syllabus' },
+                    { title: 'Avg Daily Watch Time', value: '2.4 Hrs', change: '+0.4h', isUp: true, icon: 'fa-regular fa-clock', iconColor: 'text-emerald-400', bgColor: 'bg-emerald-500/10', subtitle: 'Per Active Aspirant', action: 'reports' }
+                ],
+
+                coursesList: [
+                    { id: 1, title: 'NEET UG 2026 Ultimate Biology Mastery', category: 'NEET UG', subjectCount: 14, videoCount: 142, totalDuration: '180 Hrs', price: '4,999', completionPercentage: 85, thumbnail: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=400&auto=format&fit=crop&q=80' },
+                    { id: 2, title: 'MPSC Medical Officer Exam Special Batch', category: 'MPSC Exam', subjectCount: 10, videoCount: 98, totalDuration: '120 Hrs', price: '6,499', completionPercentage: 62, thumbnail: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=400&auto=format&fit=crop&q=80' },
+                    { id: 3, title: 'B.Sc Nursing & AIIMS Entrance Crash Course', category: 'B.Sc Nursing', subjectCount: 8, videoCount: 76, totalDuration: '90 Hrs', price: '3,299', completionPercentage: 40, thumbnail: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?w=400&auto=format&fit=crop&q=80' }
+                ],
+
+                activeExamsList: [
+                    { code: 'NEET-UG-26', name: 'National Eligibility Entrance Test 2026', date: 'May 3, 2026', body: 'NTA India' },
+                    { code: 'MPSC-MO-26', name: 'MPSC Maharashtra Medical Officer Class-I', date: 'June 14, 2026', body: 'MPSC Govt' },
+                    { code: 'UPSC-CMS-26', name: 'UPSC Combined Medical Services Examination', date: 'July 19, 2026', body: 'UPSC New Delhi' }
+                ],
+
+                mockTestsList: [
+                    { title: 'NEET Full Mock Test #14 - Biology & Organic Chemistry', category: 'NEET UG', duration: '3 Hours', questions: 180, marks: 720, attempts: 2840 },
+                    { title: 'MPSC Public Health & Preventive Medicine Grand Quiz', category: 'MPSC Medical', duration: '2 Hours', questions: 100, marks: 200, attempts: 1120 },
+                    { title: 'AIIMS B.Sc Nursing Anatomy & Physiology Speed Test', category: 'Nursing', duration: '1.5 Hours', questions: 90, marks: 90, attempts: 1940 }
+                ],
+
+                notificationLogs: [
+                    { title: 'NEET Biology Chapter 8 Video Lectures Live', target: 'NEET Batch Students', sentTime: '2 hours ago', reach: '4,820' },
+                    { title: 'MPSC Hall Ticket Release Guidance Webinar', target: 'MPSC Candidates', sentTime: '1 day ago', reach: '1,940' }
+                ],
+
+                recentActivities: [
+                    { id: 1, icon: 'fa-solid fa-user-plus', color: 'text-tealBrand', bg: 'bg-tealBrand/10', text: '<strong>Rohan Kulkarni</strong> enrolled in <em>NEET Biology Mastery</em>', time: '10 mins ago' },
+                    { id: 2, icon: 'fa-solid fa-cloud-arrow-up', color: 'text-blueBrand', bg: 'bg-blueBrand/10', text: 'Dr. Sharma uploaded <strong>Cardiovascular Physiology Lecture #4</strong>', time: '42 mins ago' },
+                    { id: 3, icon: 'fa-solid fa-credit-card', color: 'text-emerald-400', bg: 'bg-emerald-500/10', text: 'Payment received ₹4,999 from <strong>Priya Patil</strong>', time: '1 hour ago' }
+                ],
+
+                upcomingEvents: [
+                    { title: 'NEET All India Grand Mock Test #15', day: '28', month: 'JUL', students: '4,200', status: 'Scheduled' },
+                    { title: 'MPSC Medical Officer Live Strategy Session', day: '02', month: 'AUG', students: '1,850', status: 'Upcoming' }
+                ],
+
+                studentsList: [
+                    { id: 101, name: 'Siddharth Joshi', email: 'siddharth@gmail.com', phone: '+91 98234 11223', city: 'Pune', course: 'NEET UG Biology', amountPaid: '4,999', status: 'Active', lastLogin: 'Today 10:15 AM', watchHours: 48, quizScore: 88, avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=100&auto=format&fit=crop&q=80' },
+                    { id: 102, name: 'Pooja Deshmukh', email: 'pooja.d@yahoo.com', phone: '+91 97654 44321', city: 'Nagpur', course: 'MPSC Medical Officer', amountPaid: '6,499', status: 'Active', lastLogin: 'Yesterday', watchHours: 32, quizScore: 92, avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=100&auto=format&fit=crop&q=80' },
+                    { id: 103, name: 'Amitabh Shinde', email: 'ashinde@gmail.com', phone: '+91 91234 55667', city: 'Mumbai', course: 'B.Sc Nursing Entrance', amountPaid: '3,299', status: 'Active', lastLogin: '3 days ago', watchHours: 18, quizScore: 74, avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80' }
+                ],
+
+                get filteredStudents() {
+                    if (!this.studentSearchQuery) return this.studentsList;
+                    return this.studentsList.filter(s => s.name.toLowerCase().includes(this.studentSearchQuery.toLowerCase()) || s.course.toLowerCase().includes(this.studentSearchQuery.toLowerCase()));
+                },
+
+                triggerToast(msg) {
+                    this.toastMessage = msg;
+                    this.toastShow = true;
+                    setTimeout(() => { this.toastShow = false; }, 3000);
+                },
+
+                openModal(type) {
+                    this.activeModal = type;
+                },
+
+                submitModalForm(msg) {
+                    this.activeModal = null;
+                    this.triggerToast(msg);
+                },
+
+                openVideoPreview(course) {
+                    this.selectedCourseForPreview = course;
+                    this.previewCourseModal = true;
+                },
+
+                viewStudentDetail(student) {
+                    this.selectedStudent = student;
+                    this.studentDrawerOpen = true;
+                },
+
+                initCharts() {
+                    setTimeout(() => {
+                        // 1. Student Registrations Line Chart
+                        const ctxStudent = document.getElementById('studentChart')?.getContext('2d');
+                        if (ctxStudent) {
+                            new Chart(ctxStudent, {
+                                type: 'line',
+                                data: {
+                                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                                    datasets: [{
+                                        label: 'New Student Registrations',
+                                        data: [1200, 1900, 2400, 3100, 3800, 4200, 4800],
+                                        borderColor: '#25C4C4',
+                                        backgroundColor: 'rgba(37, 196, 196, 0.1)',
+                                        borderWidth: 3,
+                                        fill: true,
+                                        tension: 0.4
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { display: false } },
+                                    scales: {
+                                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                                    }
+                                }
+                            });
+                        }
+
+                        // 2. Revenue Bar Chart
+                        const ctxRev = document.getElementById('revenueChart')?.getContext('2d');
+                        if (ctxRev) {
+                            new Chart(ctxRev, {
+                                type: 'bar',
+                                data: {
+                                    labels: ['NEET', 'Medical', 'MPSC', 'Nursing', 'UPSC'],
+                                    datasets: [{
+                                        label: 'Revenue (₹ Lacs)',
+                                        data: [38, 22, 18, 12, 8],
+                                        backgroundColor: ['#25C4C4', '#276EF1', '#a855f7', '#f59e0b', '#10b981'],
+                                        borderRadius: 8
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { display: false } },
+                                    scales: {
+                                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+                                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }
+                                    }
+                                }
+                            });
+                        }
+
+                        // 3. Category Pie Chart
+                        const ctxPie = document.getElementById('categoryPieChart')?.getContext('2d');
+                        if (ctxPie) {
+                            new Chart(ctxPie, {
+                                type: 'pie',
+                                data: {
+                                    labels: ['NEET UG (45%)', 'Medical Officer (25%)', 'B.Sc Nursing (15%)', 'UPSC & Govt (15%)'],
+                                    datasets: [{
+                                        data: [45, 25, 15, 15],
+                                        backgroundColor: ['#25C4C4', '#276EF1', '#38bdf8', '#818cf8'],
+                                        borderWidth: 0
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } }
+                                }
+                            });
+                        }
+
+                        // 4. Watch Time Doughnut
+                        const ctxWatch = document.getElementById('watchTimeChart')?.getContext('2d');
+                        if (ctxWatch) {
+                            new Chart(ctxWatch, {
+                                type: 'doughnut',
+                                data: {
+                                    labels: ['Anatomy & Bio', 'Clinical Medicine', 'MPSC Officer', 'General Quiz'],
+                                    datasets: [{
+                                        data: [40, 30, 20, 10],
+                                        backgroundColor: ['#25C4C4', '#276EF1', '#f59e0b', '#10b981'],
+                                        borderWidth: 0
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 11 } } } }
+                                }
+                            });
+                        }
+                    }, 300);
+                },
+
+                init() {
+                    this.initCharts();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
