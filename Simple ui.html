@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WithMedicos - Premium Admin Platform</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563EB', // Primary Deep Blue
+                            700: '#1d4ed8',
+                        },
+                        accent: {
+                            cyan: '#06B6D4',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            rose: '#F43F5E'
+                        },
+                        darkbg: '#0B0F17', // Very Dark Slate
+                        darkcard: '#131C2E', // Lighter slate
+                        darkborder: '#1E293B',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Poppins', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'xl': '16px',
+                        '2xl': '20px',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Glassmorphism effects */
+        .glass-panel {
+            background: rgba(19, 28, 46, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .light .glass-panel {
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        .active-nav-item {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.18) 0%, rgba(37, 99, 235, 0.02) 100%);
+            border-left: 4px solid #2563EB;
+            color: #3b82f6 !important;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom badge glow */
+        .glow-emerald {
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+        }
+        .glow-blue {
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .modal-backdrop {
+            background-color: rgba(3, 7, 18, 0.75);
+            backdrop-filter: blur(6px);
+        }
+
+        /* Custom switch slider */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #2563EB;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-200 dark:bg-darkbg dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- TOP NAVBAR -->
+    <header class="sticky top-0 z-40 w-full glass-panel border-b border-slate-800 dark:border-slate-800/80 bg-slate-900/80 dark:bg-darkbg/80 px-4 lg:px-6 py-3">
+        <div class="flex items-center justify-between gap-4">
+            
+            <!-- Left Brand Logo & Mobile Toggle -->
+            <div class="flex items-center gap-3">
+                <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 transition-all" title="Toggle Sidebar">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchSection('dashboard')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-accent-cyan to-accent-emerald flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
+                        <i data-lucide="activity" class="w-6 h-6 stroke-[2.5]"></i>
+                    </div>
+                    <div class="hidden sm:block">
+                        <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent dark:from-white dark:to-slate-300">WithMedicos</span>
+                        <span class="block text-[10px] font-semibold text-accent-cyan tracking-widest uppercase -mt-1">Admin Command Center</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Middle Global Search -->
+            <div class="flex-1 max-w-xl hidden md:block">
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Global Search (Ctrl + K) - Students, Courses, Test Series, Exams..." class="w-full bg-slate-800/50 dark:bg-slate-900/60 text-slate-200 text-sm rounded-xl pl-10 pr-12 py-2 border border-slate-700/60 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 transition-all placeholder:text-slate-500">
+                    <kbd class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">⌘K</kbd>
+                </div>
+            </div>
+
+            <!-- Right Actions & Profile -->
+            <div class="flex items-center gap-3">
+                
+                <!-- Quick Actions Dropdown Button -->
+                <div class="relative group">
+                    <button class="bg-brand-600 hover:bg-brand-700 text-white font-medium text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 transition-all shadow-md shadow-brand-600/20">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Quick Action</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+                    </button>
+                    <!-- Quick Dropdown Menu -->
+                    <div class="absolute right-0 top-full mt-2 w-52 glass-panel bg-slate-900/95 rounded-xl border border-slate-800 shadow-2xl py-2 hidden group-hover:block z-50">
+                        <button onclick="openModal('addCourseModal')" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-brand-600/10 hover:text-brand-500 flex items-center gap-2">
+                            <i data-lucide="book-open" class="w-4 h-4 text-brand-500"></i> Add New Course
+                        </button>
+                        <button onclick="openModal('uploadVideoModal')" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-brand-600/10 hover:text-brand-500 flex items-center gap-2">
+                            <i data-lucide="video" class="w-4 h-4 text-accent-cyan"></i> Upload Video Lecture
+                        </button>
+                        <button onclick="openModal('createTestModal')" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-brand-600/10 hover:text-brand-500 flex items-center gap-2">
+                            <i data-lucide="file-check-2" class="w-4 h-4 text-accent-emerald"></i> Create Mock Test
+                        </button>
+                        <button onclick="openModal('createNotificationModal')" class="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-brand-600/10 hover:text-brand-500 flex items-center gap-2">
+                            <i data-lucide="bell" class="w-4 h-4 text-amber-400"></i> Send Notification
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Switcher -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 border border-slate-800 transition-all" title="Toggle Theme Mode">
+                    <i data-lucide="sun" id="themeIconSun" class="w-4 h-4 hidden"></i>
+                    <i data-lucide="moon" id="themeIconMoon" class="w-4 h-4"></i>
+                </button>
+
+                <!-- Notifications Icon -->
+                <button onclick="switchSection('notifications')" class="relative p-2.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 border border-slate-800 transition-all">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent-emerald animate-ping"></span>
+                    <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent-emerald"></span>
+                </button>
+
+                <!-- Admin Profile -->
+                <div class="flex items-center gap-2.5 pl-2 border-l border-slate-800">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=100&auto=format&fit=crop&q=80" alt="Admin Avatar" class="w-9 h-9 rounded-xl object-cover ring-2 ring-brand-600/40">
+                        <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-accent-emerald ring-2 ring-slate-900"></span>
+                    </div>
+                    <div class="hidden xl:block text-left">
+                        <h4 class="text-xs font-bold text-slate-200">Dr. Arvind Sharma</h4>
+                        <p class="text-[10px] text-accent-cyan font-medium">Chief Administrator</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER WITH SIDEBAR -->
+    <div class="flex flex-1 overflow-hidden relative">
+        
+        <!-- SIDEBAR (STRICTLY ONLY THE 8 SPECIFIED SECTIONS) -->
+        <aside id="sidebar" class="w-64 bg-slate-900/90 dark:bg-darkbg border-r border-slate-800 flex flex-col justify-between transition-all duration-300 z-30 shrink-0">
+            
+            <div class="py-4 px-3 space-y-1">
+                <div class="px-3 pb-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">Navigation Menu</div>
+                
+                <!-- 1. Dashboard -->
+                <button onclick="switchSection('dashboard')" id="nav-dashboard" class="nav-btn active-nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <!-- 2. Video Courses -->
+                <button onclick="switchSection('video-courses')" id="nav-video-courses" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="play-square" class="w-4 h-4"></i>
+                    <span>Video Courses</span>
+                    <span class="ml-auto bg-brand-600/20 text-brand-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-brand-500/20">142</span>
+                </button>
+
+                <!-- 3. Exams & Syllabus -->
+                <button onclick="switchSection('exams-syllabus')" id="nav-exams-syllabus" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Exams & Syllabus</span>
+                </button>
+
+                <!-- 4. Mock Test Series -->
+                <button onclick="switchSection('mock-test-series')" id="nav-mock-test-series" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="award" class="w-4 h-4"></i>
+                    <span>Mock Test Series</span>
+                    <span class="ml-auto bg-accent-emerald/10 text-accent-emerald text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-accent-emerald/20">Active</span>
+                </button>
+
+                <!-- 5. Notifications -->
+                <button onclick="switchSection('notifications')" id="nav-notifications" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span>Notifications</span>
+                </button>
+
+                <!-- 6. Career Guidance & Help -->
+                <button onclick="switchSection('career-guidance')" id="nav-career-guidance" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    <span>Career Guidance & Help</span>
+                </button>
+
+                <!-- 7. Student Details -->
+                <button onclick="switchSection('student-details')" id="nav-student-details" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <span>Student Details & Payments</span>
+                </button>
+
+                <!-- 8. Settings -->
+                <button onclick="switchSection('settings')" id="nav-settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-800/50 transition-all">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Settings</span>
+                </button>
+
+            </div>
+
+            <!-- Sidebar Bottom Banner -->
+            <div class="p-3 border-t border-slate-800/80">
+                <div class="p-3 rounded-xl bg-gradient-to-b from-slate-800/80 to-slate-900 border border-slate-800 text-center">
+                    <div class="w-8 h-8 rounded-lg bg-accent-cyan/10 text-accent-cyan flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </div>
+                    <h5 class="text-xs font-bold text-slate-200">WithMedicos v3.8.4</h5>
+                    <p class="text-[10px] text-slate-400 mt-0.5">NEET & Medical SaaS Engine</p>
+                    <div class="mt-2 text-[10px] text-accent-emerald bg-accent-emerald/10 py-1 px-2 rounded-md font-semibold border border-accent-emerald/20">
+                        System Status: 99.98%
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN VIEWPORT CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto p-4 lg:p-6 bg-slate-950/50 dark:bg-darkbg/95">
+            
+            <!-- ========================================================= -->
+            <!-- 1. DASHBOARD TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-dashboard" class="tab-content active space-y-6">
+                
+                <!-- Header Banner -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Platform Analytics & Metrics</h1>
+                        <p class="text-xs text-slate-400 mt-0.5">Real-time overall performance across NEET, Nursing, MPSC and Medical streams.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">Date Range:</span>
+                        <select class="bg-slate-900 border border-slate-800 text-xs text-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:border-brand-600">
+                            <option>Last 30 Days</option>
+                            <option>Last 7 Days</option>
+                            <option>This Quarter</option>
+                            <option>Year 2026</option>
+                        </select>
+                        <button onclick="showToast('Analytics Refreshed')" class="p-2 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-slate-300">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 10 Top Statistics Cards Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+                    
+                    <!-- Stat 1 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-brand-600/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Total Students</span>
+                            <div class="p-1.5 rounded-lg bg-brand-600/10 text-brand-500"><i data-lucide="users" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">45,280</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +12.4% this month</p>
+                    </div>
+
+                    <!-- Stat 2 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-accent-cyan/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Active Students</span>
+                            <div class="p-1.5 rounded-lg bg-accent-cyan/10 text-accent-cyan"><i data-lucide="user-check" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">32,110</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> 70.9% active rate</p>
+                    </div>
+
+                    <!-- Stat 3 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-accent-emerald/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Paid Students</span>
+                            <div class="p-1.5 rounded-lg bg-accent-emerald/10 text-accent-emerald"><i data-lucide="credit-card" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">28,450</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +8.1% conversions</p>
+                    </div>
+
+                    <!-- Stat 4 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-brand-600/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Total Courses</span>
+                            <div class="p-1.5 rounded-lg bg-purple-500/10 text-purple-400"><i data-lucide="book-open" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">142</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">120 Published / 22 Draft</p>
+                    </div>
+
+                    <!-- Stat 5 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-accent-emerald/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Total Revenue</span>
+                            <div class="p-1.5 rounded-lg bg-accent-emerald/10 text-accent-emerald"><i data-lucide="indian-rupee" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">₹ 4.82 Cr</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +18.5% YoY</p>
+                    </div>
+
+                    <!-- Stat 6 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-brand-600/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Mock Tests</span>
+                            <div class="p-1.5 rounded-lg bg-blue-500/10 text-blue-400"><i data-lucide="file-check-2" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">350+</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">1.2M Total Attempts</p>
+                    </div>
+
+                    <!-- Stat 7 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-amber-500/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Daily Quiz Attempts</span>
+                            <div class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400"><i data-lucide="zap" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">18,420</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> +5.2% daily</p>
+                    </div>
+
+                    <!-- Stat 8 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-accent-cyan/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Watch Hours</span>
+                            <div class="p-1.5 rounded-lg bg-accent-cyan/10 text-accent-cyan"><i data-lucide="clock" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">142.8 K hrs</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">Avg 2.4 hrs / student</p>
+                    </div>
+
+                    <!-- Stat 9 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-purple-500/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Completion Rate</span>
+                            <div class="p-1.5 rounded-lg bg-purple-500/10 text-purple-400"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">78.4%</h3>
+                        <p class="text-[10px] text-accent-emerald flex items-center gap-1 mt-1"><i data-lucide="trending-up" class="w-3 h-3"></i> Top 5% SaaS Benchmark</p>
+                    </div>
+
+                    <!-- Stat 10 -->
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800/80 hover:border-rose-500/40 transition-all">
+                        <div class="flex items-center justify-between text-slate-400 mb-2">
+                            <span class="text-xs font-medium">Avg Test Score</span>
+                            <div class="p-1.5 rounded-lg bg-rose-500/10 text-rose-400"><i data-lucide="target" class="w-4 h-4"></i></div>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">72.8 / 100</h3>
+                        <p class="text-[10px] text-slate-400 mt-1">NEET Benchmark 620+</p>
+                    </div>
+
+                </div>
+
+                <!-- Analytics Charts Row 1 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Student Growth Chart -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-200">Student Enrolment Growth</h3>
+                                <p class="text-[11px] text-slate-400">Monthly new student acquisitions vs active users</p>
+                            </div>
+                            <span class="text-xs font-semibold text-brand-500 bg-brand-600/10 px-2.5 py-1 rounded-lg border border-brand-500/20">+24.8% YoY</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="studentGrowthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Graph -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-200">Revenue Analytics (INR)</h3>
+                                <p class="text-[11px] text-slate-400">Subscription & Course sales breakdown</p>
+                            </div>
+                            <span class="text-xs font-semibold text-accent-emerald bg-accent-emerald/10 px-2.5 py-1 rounded-lg border border-accent-emerald/20">₹48.2 Lakhs This Month</span>
+                        </div>
+                        <div class="h-64 relative">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Insights Cards -->
+                <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                    <h3 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i> Performance Insights & AI Highlights
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Best Course</span>
+                            <h5 class="text-xs font-bold text-slate-100">NEET Ultimate Biology</h5>
+                            <p class="text-[10px] text-accent-emerald mt-1">98.4% Satisfaction</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Lowest Performing</span>
+                            <h5 class="text-xs font-bold text-slate-100">MPSC Sci & Tech</h5>
+                            <p class="text-[10px] text-rose-400 mt-1">42% Completion</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Attention Needed</span>
+                            <h5 class="text-xs font-bold text-slate-100">142 Students</h5>
+                            <p class="text-[10px] text-amber-400 mt-1">Inactivity > 14 Days</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Hardest Subject</span>
+                            <h5 class="text-xs font-bold text-slate-100">Organic Chemistry</h5>
+                            <p class="text-[10px] text-slate-400 mt-1">Avg Score: 41%</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Top Educator</span>
+                            <h5 class="text-xs font-bold text-slate-100">Dr. R. V. Patel</h5>
+                            <p class="text-[10px] text-accent-emerald mt-1">4.98 ★ Rating</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-wider block mb-1">Top Playlist</span>
+                            <h5 class="text-xs font-bold text-slate-100">Human Physiology</h5>
+                            <p class="text-[10px] text-accent-cyan mt-1">84K Views</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activities Feeds -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Recently Joined Students -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-200">Recently Enrolled</h3>
+                            <button onclick="switchSection('student-details')" class="text-xs text-brand-500 hover:underline">View All</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-brand-600/20 text-brand-500 font-bold text-xs flex items-center justify-center">AK</div>
+                                    <div>
+                                        <h5 class="text-xs font-bold text-slate-200">Ananya Kulkarni</h5>
+                                        <p class="text-[10px] text-slate-400">NEET Crash Course 2026</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-500">2 mins ago</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-accent-emerald/20 text-accent-emerald font-bold text-xs flex items-center justify-center">RD</div>
+                                    <div>
+                                        <h5 class="text-xs font-bold text-slate-200">Rohan Deshmukh</h5>
+                                        <p class="text-[10px] text-slate-400">MPSC State Exam Batch</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-500">14 mins ago</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 font-bold text-xs flex items-center justify-center">PP</div>
+                                    <div>
+                                        <h5 class="text-xs font-bold text-slate-200">Pooja Pawar</h5>
+                                        <p class="text-[10px] text-slate-400">AIIMS Nursing Officer</p>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] text-slate-500">1 hr ago</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Latest Payments -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-200">Latest Payments</h3>
+                            <button onclick="switchSection('student-details')" class="text-xs text-brand-500 hover:underline">Invoices</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-200">₹ 14,999 <span class="text-[10px] font-normal text-slate-400">(Razorpay)</span></h5>
+                                    <p class="text-[10px] text-slate-400">INV-89021 • Dr. Siddhesh</p>
+                                </div>
+                                <span class="text-[10px] bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20">Success</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-200">₹ 8,499 <span class="text-[10px] font-normal text-slate-400">(PhonePe)</span></h5>
+                                    <p class="text-[10px] text-slate-400">INV-89020 • Kavita S.</p>
+                                </div>
+                                <span class="text-[10px] bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20">Success</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/30">
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-200">₹ 2,999 <span class="text-[10px] font-normal text-slate-400">(Paytm)</span></h5>
+                                    <p class="text-[10px] text-slate-400">INV-89019 • Sameer K.</p>
+                                </div>
+                                <span class="text-[10px] bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20">Success</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Uploads & Tests -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-200">Recent Content Activity</h3>
+                            <button onclick="switchSection('video-courses')" class="text-xs text-brand-500 hover:underline">Manage Content</button>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-800/30">
+                                <div class="p-2 rounded-lg bg-brand-600/20 text-brand-500 mt-0.5"><i data-lucide="video" class="w-3.5 h-3.5"></i></div>
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-200">Electromagnetic Induction - Lec 04</h5>
+                                    <p class="text-[10px] text-slate-400">Uploaded by Prof. K. N. Joshi</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-800/30">
+                                <div class="p-2 rounded-lg bg-accent-emerald/20 text-accent-emerald mt-0.5"><i data-lucide="award" class="w-3.5 h-3.5"></i></div>
+                                <div>
+                                    <h5 class="text-xs font-bold text-slate-200">NEET Grand Test #14 Published</h5>
+                                    <p class="text-[10px] text-slate-400">180 Questions • 720 Marks</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 2. VIDEO COURSES TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-video-courses" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Video Courses & Playlist Manager</h1>
+                        <p class="text-xs text-slate-400">Manage course catalogs, video playlists, content hierarchy, and video assets.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openModal('addCourseModal')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Course
+                        </button>
+                        <button onclick="openModal('uploadVideoModal')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-700 flex items-center gap-2 transition-all">
+                            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload Lecture Video
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Top Course Statistics -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Courses</span>
+                        <h4 class="text-lg font-bold text-white mt-1">142</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Published</span>
+                        <h4 class="text-lg font-bold text-accent-emerald mt-1">120</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Drafts</span>
+                        <h4 class="text-lg font-bold text-amber-400 mt-1">15</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Hidden</span>
+                        <h4 class="text-lg font-bold text-slate-400 mt-1">7</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Videos</span>
+                        <h4 class="text-lg font-bold text-brand-500 mt-1">3,840</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Storage Used</span>
+                        <h4 class="text-lg font-bold text-accent-cyan mt-1">1.4 TB</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Watch Time</span>
+                        <h4 class="text-lg font-bold text-purple-400 mt-1">142K Hrs</h4>
+                    </div>
+                </div>
+
+                <!-- Course Category Pills Filter -->
+                <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+                    <button class="bg-brand-600 text-white text-xs font-semibold px-4 py-2 rounded-xl whitespace-nowrap shadow-md">All Categories</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">NEET UG</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">Medical MBBS</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">NORCET Nursing</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">MPSC State</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">UPSC Medical</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">Banking & SSC</button>
+                    <button class="bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-medium px-4 py-2 rounded-xl border border-slate-800 whitespace-nowrap">Foundation 11/12th</button>
+                </div>
+
+                <!-- Search & Filter Controls -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" placeholder="Search courses by title, faculty, subject or tags..." class="w-full bg-slate-900 text-slate-200 text-xs rounded-xl pl-10 pr-4 py-2.5 border border-slate-800 focus:outline-none focus:border-brand-600">
+                    </div>
+                    <select class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2.5 focus:outline-none">
+                        <option>Status: All</option>
+                        <option>Published</option>
+                        <option>Draft</option>
+                        <option>Hidden</option>
+                    </select>
+                    <select class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2.5 focus:outline-none">
+                        <option>Language: English & Marathi</option>
+                        <option>English</option>
+                        <option>Hindi</option>
+                        <option>Marathi</option>
+                    </select>
+                </div>
+
+                <!-- Course Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Course Card 1 -->
+                    <div class="rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-hidden hover:border-brand-600/50 transition-all group">
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=600&auto=format&fit=crop&q=80" alt="NEET Biology" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 left-3 bg-accent-emerald text-slate-950 font-bold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg">Published</span>
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-1 rounded-lg">NEET UG</span>
+                            <div class="absolute bottom-3 left-3 right-3 flex justify-between text-[11px] text-white font-medium bg-slate-950/60 backdrop-blur-md px-3 py-1.5 rounded-lg">
+                                <span><i data-lucide="video" class="w-3 h-3 inline mr-1 text-accent-cyan"></i> 148 Lectures</span>
+                                <span><i data-lucide="clock" class="w-3 h-3 inline mr-1 text-amber-400"></i> 120 Hours</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-brand-400 font-semibold">Faculty: Dr. R. V. Patel</span>
+                                <div class="flex items-center text-amber-400 text-xs font-bold">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 mr-1"></i> 4.9 (1,240)
+                                </div>
+                            </div>
+                            <h3 class="text-base font-bold text-white line-clamp-1">NEET UG 2026 Ultimate Biology Masterclass</h3>
+                            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3">
+                                <div>
+                                    <span class="text-xs text-slate-400 block text-[10px]">Course Price</span>
+                                    <span class="text-lg font-extrabold text-white">₹ 14,999 <span class="text-xs font-normal text-slate-500 line-through">₹ 24,999</span></span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-400 block">Enrolled</span>
+                                    <span class="text-xs font-bold text-accent-emerald">8,420 Students</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 pt-2">
+                                <button onclick="showToast('Opening Course Editor')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg text-center">Edit</button>
+                                <button onclick="showToast('Previewing Course Page')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-brand-400 text-[11px] font-semibold rounded-lg text-center">Preview</button>
+                                <button onclick="showToast('Duplicating Course Structure')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold rounded-lg text-center">Duplicate</button>
+                                <button onclick="showToast('Course Archived/Deleted')" class="py-1.5 px-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold rounded-lg text-center">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Card 2 -->
+                    <div class="rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-hidden hover:border-brand-600/50 transition-all group">
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&auto=format&fit=crop&q=80" alt="Nursing Officer" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 font-bold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg">Draft</span>
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-1 rounded-lg">NORCET Nursing</span>
+                            <div class="absolute bottom-3 left-3 right-3 flex justify-between text-[11px] text-white font-medium bg-slate-950/60 backdrop-blur-md px-3 py-1.5 rounded-lg">
+                                <span><i data-lucide="video" class="w-3 h-3 inline mr-1 text-accent-cyan"></i> 92 Lectures</span>
+                                <span><i data-lucide="clock" class="w-3 h-3 inline mr-1 text-amber-400"></i> 85 Hours</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-brand-400 font-semibold">Faculty: Prof. Swati Joshi</span>
+                                <div class="flex items-center text-amber-400 text-xs font-bold">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 mr-1"></i> 4.8 (410)
+                                </div>
+                            </div>
+                            <h3 class="text-base font-bold text-white line-clamp-1">AIIMS NORCET 07 Nursing Officer Fast-Track</h3>
+                            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3">
+                                <div>
+                                    <span class="text-xs text-slate-400 block text-[10px]">Course Price</span>
+                                    <span class="text-lg font-extrabold text-white">₹ 8,999</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-400 block">Enrolled</span>
+                                    <span class="text-xs font-bold text-amber-400">3,120 Students</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 pt-2">
+                                <button onclick="showToast('Opening Course Editor')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg text-center">Edit</button>
+                                <button onclick="showToast('Previewing Course Page')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-brand-400 text-[11px] font-semibold rounded-lg text-center">Preview</button>
+                                <button onclick="showToast('Duplicating Course Structure')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold rounded-lg text-center">Duplicate</button>
+                                <button onclick="showToast('Course Archived/Deleted')" class="py-1.5 px-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold rounded-lg text-center">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Course Card 3 -->
+                    <div class="rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-hidden hover:border-brand-600/50 transition-all group">
+                        <div class="relative h-44 overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=600&auto=format&fit=crop&q=80" alt="MPSC Medical" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <span class="absolute top-3 left-3 bg-accent-emerald text-slate-950 font-bold text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-lg">Published</span>
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md text-white text-[10px] font-semibold px-2 py-1 rounded-lg">MPSC State</span>
+                            <div class="absolute bottom-3 left-3 right-3 flex justify-between text-[11px] text-white font-medium bg-slate-950/60 backdrop-blur-md px-3 py-1.5 rounded-lg">
+                                <span><i data-lucide="video" class="w-3 h-3 inline mr-1 text-accent-cyan"></i> 210 Lectures</span>
+                                <span><i data-lucide="clock" class="w-3 h-3 inline mr-1 text-amber-400"></i> 160 Hours</span>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-brand-400 font-semibold">Faculty: Dr. M. Deshmukh</span>
+                                <div class="flex items-center text-amber-400 text-xs font-bold">
+                                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 mr-1"></i> 4.9 (890)
+                                </div>
+                            </div>
+                            <h3 class="text-base font-bold text-white line-clamp-1">MPSC Medical Officer & Rajyaseva GS Batch</h3>
+                            <div class="flex items-center justify-between border-t border-slate-800/80 pt-3">
+                                <div>
+                                    <span class="text-xs text-slate-400 block text-[10px]">Course Price</span>
+                                    <span class="text-lg font-extrabold text-white">₹ 11,499</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-400 block">Enrolled</span>
+                                    <span class="text-xs font-bold text-accent-emerald">4,950 Students</span>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5 pt-2">
+                                <button onclick="showToast('Opening Course Editor')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold rounded-lg text-center">Edit</button>
+                                <button onclick="showToast('Previewing Course Page')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-brand-400 text-[11px] font-semibold rounded-lg text-center">Preview</button>
+                                <button onclick="showToast('Duplicating Course Structure')" class="py-1.5 px-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold rounded-lg text-center">Duplicate</button>
+                                <button onclick="showToast('Course Archived/Deleted')" class="py-1.5 px-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-[11px] font-semibold rounded-lg text-center">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Playlist Hierarchy Management Section -->
+                <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-200">Interactive Course Playlist Tree</h3>
+                            <p class="text-[11px] text-slate-400">Hierarchical chapters, topics, and drag-and-drop lecture ordering.</p>
+                        </div>
+                        <button onclick="openModal('uploadVideoModal')" class="bg-brand-600/20 hover:bg-brand-600/30 text-brand-400 text-xs font-semibold px-3 py-1.5 rounded-xl border border-brand-500/30 flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Lecture to Chapter
+                        </button>
+                    </div>
+
+                    <!-- Accordion Playlist -->
+                    <div class="space-y-3">
+                        <!-- Chapter 1 -->
+                        <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/40">
+                            <div class="p-3.5 bg-slate-800/40 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('playlist-ch1')">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-brand-500"></i>
+                                    <span class="text-xs font-bold text-slate-100">Physics ↓ Mechanics & Dynamics</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                                    <span>24 Videos</span>
+                                    <span>18 Hours</span>
+                                    <span class="bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded font-semibold border border-accent-emerald/20">100% Completed</span>
+                                </div>
+                            </div>
+                            <div id="playlist-ch1" class="p-3 space-y-2 border-t border-slate-800 text-xs">
+                                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                                    <div class="flex items-center gap-3">
+                                        <i data-lucide="grip-vertical" class="w-4 h-4 text-slate-600 cursor-grab"></i>
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-accent-cyan"></i>
+                                        <span class="font-medium text-slate-200">Lec 01: Units, Dimensions & Error Analysis</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                                        <span>45 min</span>
+                                        <button onclick="showToast('Editing Video')" class="hover:text-white"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="showToast('Lecture Removed')" class="hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                                    <div class="flex items-center gap-3">
+                                        <i data-lucide="grip-vertical" class="w-4 h-4 text-slate-600 cursor-grab"></i>
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-accent-cyan"></i>
+                                        <span class="font-medium text-slate-200">Lec 02: Motion in a Straight Line & Calculus</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                                        <span>52 min</span>
+                                        <button onclick="showToast('Editing Video')" class="hover:text-white"><i data-lucide="edit-2" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="showToast('Lecture Removed')" class="hover:text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chapter 2 -->
+                        <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/40">
+                            <div class="p-3.5 bg-slate-800/40 flex items-center justify-between cursor-pointer" onclick="toggleAccordion('playlist-ch2')">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="chevron-right" class="w-4 h-4 text-brand-500"></i>
+                                    <span class="text-xs font-bold text-slate-100">Physics ↓ Thermodynamics & Kinetic Theory</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-[11px] text-slate-400">
+                                    <span>18 Videos</span>
+                                    <span>14 Hours</span>
+                                    <span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded font-semibold border border-amber-500/20">65% Processed</span>
+                                </div>
+                            </div>
+                            <div id="playlist-ch2" class="hidden p-3 space-y-2 border-t border-slate-800 text-xs">
+                                <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+                                    <div class="flex items-center gap-3">
+                                        <i data-lucide="play-circle" class="w-4 h-4 text-accent-cyan"></i>
+                                        <span class="font-medium text-slate-200">Lec 01: Laws of Thermodynamics & Heat Capacity</span>
+                                    </div>
+                                    <span class="text-[11px] text-slate-400">60 min</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 3. EXAMS & SYLLABUS TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-exams-syllabus" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Exams & Syllabus Hub</h1>
+                        <p class="text-xs text-slate-400">Configure competitive exam dates, notifications, cutoffs, syllabus trees, and PYQs.</p>
+                    </div>
+                    <button onclick="showToast('Adding New Competitive Exam Entry')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i> Add New Exam
+                    </button>
+                </div>
+
+                <!-- Exam Metrics -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium">Upcoming Exams</span>
+                        <h3 class="text-xl font-bold text-white mt-1">12 Exams</h3>
+                        <p class="text-[10px] text-accent-cyan mt-0.5">NEET, NORCET, MPSC, AIIMS</p>
+                    </div>
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium">Past Exams Catalog</span>
+                        <h3 class="text-xl font-bold text-white mt-1">84 Exams</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">2018 - 2025 Archives</p>
+                    </div>
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium">Syllabus Documents</span>
+                        <h3 class="text-xl font-bold text-accent-emerald mt-1">420 PDFs</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Updated for 2026 pattern</p>
+                    </div>
+                    <div class="p-4 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-xs text-slate-400 font-medium">PYQs Uploaded</span>
+                        <h3 class="text-xl font-bold text-purple-400 mt-1">12,500 Questions</h3>
+                        <p class="text-[10px] text-slate-400 mt-0.5">With detailed explanations</p>
+                    </div>
+                </div>
+
+                <!-- Comprehensive Exam Table -->
+                <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-x-auto">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-200">Active & Upcoming Competitive Examinations</h3>
+                        <input type="text" placeholder="Filter exam table..." class="bg-slate-800 border border-slate-700 text-xs px-3 py-1.5 rounded-xl text-slate-200 focus:outline-none">
+                    </div>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-800/60 text-slate-400 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-3">Exam Name</th>
+                                <th class="p-3">Authority</th>
+                                <th class="p-3">App Start - End</th>
+                                <th class="p-3">Exam Date</th>
+                                <th class="p-3">Eligibility</th>
+                                <th class="p-3">Official Link</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 font-bold text-white flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg bg-brand-600/20 text-brand-400 flex items-center justify-center font-extrabold text-[10px]">NEET</div>
+                                    NEET UG 2026
+                                </td>
+                                <td class="p-3">NTA (National Testing Agency)</td>
+                                <td class="p-3">Feb 01 - Mar 15, 2026</td>
+                                <td class="p-3 font-semibold text-accent-cyan">May 03, 2026</td>
+                                <td class="p-3">10+2 PCB (50%)</td>
+                                <td class="p-3"><a href="https://neet.nta.nic.in" target="_blank" class="text-brand-400 hover:underline flex items-center gap-1">neet.nta.nic.in <i data-lucide="external-link" class="w-3 h-3"></i></a></td>
+                                <td class="p-3"><span class="bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20 text-[10px] font-bold">Applications Open</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="showToast('Loading Exam Details')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="showToast('Editing Exam Rules')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 font-bold text-white flex items-center gap-2">
+                                    <div class="w-7 h-7 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-extrabold text-[10px]">NOR</div>
+                                    AIIMS NORCET 07
+                                </td>
+                                <td class="p-3">AIIMS New Delhi</td>
+                                <td class="p-3">Mar 10 - Apr 20, 2026</td>
+                                <td class="p-3 font-semibold text-accent-cyan">Jun 14, 2026</td>
+                                <td class="p-3">B.Sc Nursing / GNM</td>
+                                <td class="p-3"><a href="#" class="text-brand-400 hover:underline flex items-center gap-1">aiimsexams.ac.in <i data-lucide="external-link" class="w-3 h-3"></i></a></td>
+                                <td class="p-3"><span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/20 text-[10px] font-bold">Upcoming</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="showToast('Loading Exam Details')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                                    <button onclick="showToast('Editing Exam Rules')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Exam Pattern & Detailed Syllabus Manager -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Exam Detailed Overview Card -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-200">Exam Overview & Rules: NEET UG 2026</h3>
+                            <span class="text-xs text-brand-400 font-semibold">Pattern Code: NTA-720</span>
+                        </div>
+                        <div class="space-y-2 text-xs text-slate-300">
+                            <div class="flex justify-between p-2 rounded-lg bg-slate-800/40">
+                                <span>Total Marks: <strong class="text-white">720 Marks</strong></span>
+                                <span>Total Duration: <strong class="text-white">200 Minutes (3 hrs 20 mins)</strong></span>
+                            </div>
+                            <div class="flex justify-between p-2 rounded-lg bg-slate-800/40">
+                                <span>Marking Scheme: <strong class="text-accent-emerald">+4 Correct</strong></span>
+                                <span>Negative Marking: <strong class="text-rose-400">-1 Wrong Answer</strong></span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-800/40">
+                                <span>Selection Process: <strong class="text-white">Single Window Merit Score -> MCC Counseling</strong></span>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slate-800/40">
+                                <span>Preparation Tip / Note: <strong class="text-amber-400">Emphasize NCERT Class 11 & 12 Line-by-Line questions.</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Syllabus Hierarchy Tree Upload -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-slate-200">Hierarchical Syllabus & PYQ Upload</h3>
+                            <button onclick="showToast('Uploading PDF Resources')" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded-lg text-slate-200 border border-slate-700">Upload PDF</button>
+                        </div>
+                        <div class="space-y-2 text-xs">
+                            <div class="p-2.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex items-center justify-between">
+                                <div>
+                                    <span class="font-bold text-white block">Biology → Human Physiology → Digestion & Absorption</span>
+                                    <span class="text-[10px] text-slate-400">12 Subtopics • 45 PYQ Papers Attached</span>
+                                </div>
+                                <span class="text-[10px] bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded font-semibold">Verified</span>
+                            </div>
+                            <div class="p-2.5 rounded-xl bg-slate-800/40 border border-slate-700/50 flex items-center justify-between">
+                                <div>
+                                    <span class="font-bold text-white block">Chemistry → Organic → Biomolecules & Polymers</span>
+                                    <span class="text-[10px] text-slate-400">8 Subtopics • 28 PYQ Papers Attached</span>
+                                </div>
+                                <span class="text-[10px] bg-brand-600/10 text-brand-400 px-2 py-0.5 rounded font-semibold">Updated</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 4. MOCK TEST SERIES TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-mock-test-series" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Mock Test Series & Question Bank</h1>
+                        <p class="text-xs text-slate-400">Build comprehensive online test engines, question banks, daily quizzes, and view leaderboards.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openModal('createTestModal')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> Create New Mock Test
+                        </button>
+                        <button onclick="switchTestSubTab('question-bank-builder')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-700 flex items-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4"></i> Question Bank Manager
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sub-Navigation Tabs inside Mock Tests -->
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-2">
+                    <button id="testSubTab-all-tests" onclick="switchTestSubTab('all-tests')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-brand-400 bg-brand-600/10 border border-brand-500/20">All Mock Tests</button>
+                    <button id="testSubTab-question-bank-builder" onclick="switchTestSubTab('question-bank-builder')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Question Bank Manager</button>
+                    <button id="testSubTab-daily-quiz" onclick="switchTestSubTab('daily-quiz')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Daily Quizzes & Leaderboard</button>
+                    <button id="testSubTab-test-analytics" onclick="switchTestSubTab('test-analytics')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Performance Analytics</button>
+                </div>
+
+                <!-- SUB TAB 1: ALL MOCK TESTS -->
+                <div id="subtab-all-tests" class="space-y-4">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block font-medium">Total Active Tests</span>
+                            <h4 class="text-lg font-bold text-white mt-0.5">350 Tests</h4>
+                        </div>
+                        <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block font-medium">Scheduled Today</span>
+                            <h4 class="text-lg font-bold text-accent-cyan mt-0.5">14 Live Tests</h4>
+                        </div>
+                        <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block font-medium">Question Pool</span>
+                            <h4 class="text-lg font-bold text-accent-emerald mt-0.5">48,200 MCQs</h4>
+                        </div>
+                        <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                            <span class="text-[10px] text-slate-400 block font-medium">Avg Difficulty Rating</span>
+                            <h4 class="text-lg font-bold text-amber-400 mt-0.5">Moderate to Hard</h4>
+                        </div>
+                    </div>
+
+                    <!-- Test List Table -->
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead class="bg-slate-800/60 text-slate-400 uppercase text-[10px]">
+                                <tr>
+                                    <th class="p-3">Test Title</th>
+                                    <th class="p-3">Category</th>
+                                    <th class="p-3">Questions / Marks</th>
+                                    <th class="p-3">Duration</th>
+                                    <th class="p-3">Pass %</th>
+                                    <th class="p-3">Attempts</th>
+                                    <th class="p-3">Status</th>
+                                    <th class="p-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800">
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-bold text-white">NEET Full Length All India Mock Test #18</td>
+                                    <td class="p-3">NEET UG 2026</td>
+                                    <td class="p-3">180 Qs • 720 Marks</td>
+                                    <td class="p-3">200 mins</td>
+                                    <td class="p-3 font-bold text-accent-emerald">50%</td>
+                                    <td class="p-3">14,250</td>
+                                    <td class="p-3"><span class="bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20 text-[10px] font-bold">Active</span></td>
+                                    <td class="p-3 text-right">
+                                        <button onclick="showToast('Editing Test Configuration')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="showToast('Duplicating Test')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-800/30">
+                                    <td class="p-3 font-bold text-white">NORCET Nursing Subject Test: Pharmacology</td>
+                                    <td class="p-3">Nursing NORCET</td>
+                                    <td class="p-3">100 Qs • 100 Marks</td>
+                                    <td class="p-3">90 mins</td>
+                                    <td class="p-3 font-bold text-accent-emerald">60%</td>
+                                    <td class="p-3">4,890</td>
+                                    <td class="p-3"><span class="bg-brand-600/10 text-brand-400 px-2 py-0.5 rounded-full border border-brand-500/20 text-[10px] font-bold">Scheduled</span></td>
+                                    <td class="p-3 text-right">
+                                        <button onclick="showToast('Editing Test Configuration')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                                        <button onclick="showToast('Duplicating Test')" class="p-1.5 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-200"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 2: QUESTION BANK BUILDER -->
+                <div id="subtab-question-bank-builder" class="hidden space-y-4">
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                            <i data-lucide="plus-square" class="w-4 h-4 text-brand-500"></i> Add New MCQ / Question Entry
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Question Type</label>
+                                <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                                    <option>Single Choice MCQ</option>
+                                    <option>Multiple Correct Options</option>
+                                    <option>True / False</option>
+                                    <option>Integer / Numerical</option>
+                                    <option>Assertion & Reason</option>
+                                    <option>Match the Following</option>
+                                    <option>Image Based Diagrammatic Question</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Subject & Topic</label>
+                                <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                                    <option>Biology → Human Reproduction</option>
+                                    <option>Physics → Wave Optics</option>
+                                    <option>Chemistry → Chemical Kinetics</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Difficulty Level</label>
+                                <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                                    <option>Easy (+4 / -1)</option>
+                                    <option selected>Moderate (+4 / -1)</option>
+                                    <option>Hard / Tough (+4 / -1)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Question Body Text</label>
+                            <textarea rows="2" placeholder="Type the question body here... Supports LaTeX chemical equations e.g. H₂SO₄" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-200 focus:outline-none"></textarea>
+                        </div>
+
+                        <!-- MCQ Options -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="correctOpt" checked class="accent-brand-600">
+                                <input type="text" value="Option A: Leydig cells secrete testosterone under LH stimulation" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl p-2 text-slate-200">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input type="radio" name="correctOpt" class="accent-brand-600">
+                                <input type="text" value="Option B: Sertoli cells secrete progesterone" class="flex-1 bg-slate-800 border border-slate-700 rounded-xl p-2 text-slate-200">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button onclick="showToast('Draft Saved')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl">Save to Drafts</button>
+                            <button onclick="showToast('Question Added to Question Bank Database!')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl">Save & Add Question</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 3: DAILY QUIZZES & LEADERBOARD -->
+                <div id="subtab-daily-quiz" class="hidden space-y-4">
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-200 mb-3">Live Leaderboard: Daily NEET Biology Quiz #142</h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-slate-800/40 to-slate-800/40 border border-amber-500/30">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[11px] flex items-center justify-center">1</span>
+                                    <span class="font-bold text-white">Siddharth V. Kulkarni</span>
+                                    <span class="text-[10px] text-slate-400">Score: 100/100 • Time: 3m 42s</span>
+                                </div>
+                                <span class="bg-amber-400/20 text-amber-400 px-2 py-0.5 rounded font-bold text-[10px]">Rank 1 (Gold)</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/40 border border-slate-700/50">
+                                <div class="flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-950 font-extrabold text-[11px] flex items-center justify-center">2</span>
+                                    <span class="font-bold text-white">Meera Nair</span>
+                                    <span class="text-[10px] text-slate-400">Score: 96/100 • Time: 4m 10s</span>
+                                </div>
+                                <span class="text-slate-400 font-bold text-[10px]">Rank 2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB TAB 4: PERFORMANCE ANALYTICS -->
+                <div id="subtab-test-analytics" class="hidden space-y-4">
+                    <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800">
+                        <h3 class="text-sm font-bold text-slate-200 mb-3">Test Difficulty & Accuracy Distribution</h3>
+                        <div class="h-60 relative">
+                            <canvas id="mockTestAnalyticsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 5. NOTIFICATIONS TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-notifications" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Notification Center & Push Manager</h1>
+                        <p class="text-xs text-slate-400">Broadcast mobile app push alerts, announcements, exam dates, and offers.</p>
+                    </div>
+                    <button onclick="openModal('createNotificationModal')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all">
+                        <i data-lucide="send" class="w-4 h-4"></i> Send New Notification
+                    </button>
+                </div>
+
+                <!-- Metrics Row -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Total Sent</span>
+                        <h4 class="text-lg font-bold text-white mt-0.5">1,240</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Delivered Rate</span>
+                        <h4 class="text-lg font-bold text-accent-emerald mt-0.5">99.2%</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Avg Click Rate (CTR)</span>
+                        <h4 class="text-lg font-bold text-accent-cyan mt-0.5">24.5%</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Scheduled</span>
+                        <h4 class="text-lg font-bold text-amber-400 mt-0.5">8 Queued</h4>
+                    </div>
+                    <div class="p-3.5 rounded-xl glass-panel bg-slate-900/60 border border-slate-800">
+                        <span class="text-[10px] text-slate-400 block font-medium">Failed</span>
+                        <h4 class="text-lg font-bold text-rose-400 mt-0.5">0.8%</h4>
+                    </div>
+                </div>
+
+                <!-- Main Layout: Form vs Live Dual Previewer -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    
+                    <!-- Notification Creator Form -->
+                    <div class="lg:col-span-7 p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                        <h3 class="text-sm font-bold text-slate-200">Compose Broadcast Notification</h3>
+                        <div class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Notification Title</label>
+                                <input type="text" id="notifTitleInput" oninput="updateNotifPreview()" value="🚨 Urgent: NEET 2026 Registration Extended!" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Subtitle / Short Note</label>
+                                <input type="text" id="notifSubInput" oninput="updateNotifPreview()" value="NTA extends deadline till March 20th. Don't miss out!" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-600">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Full Description</label>
+                                <textarea id="notifDescInput" oninput="updateNotifPreview()" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none focus:border-brand-600">Tap here to fill your application form immediately or check step-by-step instructions in WithMedicos app.</textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Category Type</label>
+                                    <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                                        <option>Exam Updates</option>
+                                        <option>New Video Course</option>
+                                        <option>Mock Test Alert</option>
+                                        <option>Scholarship Offers</option>
+                                        <option>Emergency Alert</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-slate-400 mb-1">Target Audience</label>
+                                    <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                                        <option>All Enrolled Students (45K)</option>
+                                        <option>NEET UG Batch Only</option>
+                                        <option>Nursing Students Only</option>
+                                        <option>Inactive Users (>10 Days)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-2">
+                                <button onclick="showToast('Notification Saved to Drafts')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl">Save Draft</button>
+                                <button onclick="showToast('Broadcast Sent to 45,280 Devices!')" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-lg shadow-brand-600/30">
+                                    <i data-lucide="send" class="w-3.5 h-3.5"></i> Send Now
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Mobile Preview Card -->
+                    <div class="lg:col-span-5 p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 flex flex-col items-center justify-center">
+                        <span class="text-xs font-bold text-slate-400 mb-3 uppercase tracking-wider">Live iOS / Android Push Preview</span>
+                        
+                        <!-- Mock Phone Screen -->
+                        <div class="w-64 bg-slate-950 border-4 border-slate-700 rounded-3xl p-3 shadow-2xl relative">
+                            <!-- Notch -->
+                            <div class="w-20 h-3 bg-slate-800 mx-auto rounded-b-xl mb-4"></div>
+                            
+                            <!-- Push Notification Box -->
+                            <div class="bg-slate-800/90 backdrop-blur-md rounded-2xl p-3 border border-slate-700 text-left shadow-lg space-y-1">
+                                <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                    <span class="flex items-center gap-1 text-accent-cyan font-bold"><i data-lucide="activity" class="w-3 h-3"></i> WithMedicos</span>
+                                    <span>now</span>
+                                </div>
+                                <h5 id="prevNotifTitle" class="text-xs font-bold text-white leading-tight">🚨 Urgent: NEET 2026 Registration Extended!</h5>
+                                <p id="prevNotifSub" class="text-[10px] text-slate-300 leading-tight">NTA extends deadline till March 20th. Don't miss out!</p>
+                            </div>
+                            <div class="mt-12 text-center text-[10px] text-slate-600">Swipe up to unlock</div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 6. CAREER GUIDANCE & HELP TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-career-guidance" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Career Guidance, Mentors & Support Desk</h1>
+                        <p class="text-xs text-slate-400">Manage medical career counselors, WhatsApp leads, student counseling tickets, and FAQs.</p>
+                    </div>
+                    <button onclick="showToast('Adding New Mentor Profile')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-4 py-2 rounded-xl flex items-center gap-2">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i> Add Mentor
+                    </button>
+                </div>
+
+                <!-- Professional Mentor Grid -->
+                <div>
+                    <h3 class="text-sm font-bold text-slate-200 mb-3">Active Medical & Career Mentors</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        
+                        <!-- Mentor Card 1 -->
+                        <div class="p-4 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 flex items-start gap-3">
+                            <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80" alt="Doctor Mentor" class="w-14 h-14 rounded-xl object-cover ring-2 ring-brand-600/30">
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-xs font-bold text-white">Dr. Sushant Kulkarni</h4>
+                                <p class="text-[10px] text-brand-400 font-medium">MBBS, MD (AIIMS Delhi)</p>
+                                <p class="text-[10px] text-slate-400">12+ Yrs Experience • NEET Counselor</p>
+                                <div class="pt-2 flex items-center gap-2">
+                                    <a href="https://wa.me/919876543210?text=Hello%20Doctor,%20I%20need%20NEET%20counseling" target="_blank" class="bg-accent-emerald/20 hover:bg-accent-emerald/30 text-accent-emerald text-[10px] font-bold px-2.5 py-1 rounded-lg border border-accent-emerald/30 flex items-center gap-1">
+                                        <i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp Chat
+                                    </a>
+                                    <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded-lg">Available</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mentor Card 2 -->
+                        <div class="p-4 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 flex items-start gap-3">
+                            <img src="https://images.unsplash.com/photo-1594824813566-78a933f2b60f?w=150&auto=format&fit=crop&q=80" alt="Doctor Mentor" class="w-14 h-14 rounded-xl object-cover ring-2 ring-accent-cyan/30">
+                            <div class="flex-1 space-y-1">
+                                <h4 class="text-xs font-bold text-white">Dr. Priya Sharma</h4>
+                                <p class="text-[10px] text-accent-cyan font-medium">M.Sc Nursing, NORCET Rank 04</p>
+                                <p class="text-[10px] text-slate-400">8+ Yrs Experience • Nursing Officer Guide</p>
+                                <div class="pt-2 flex items-center gap-2">
+                                    <a href="#" onclick="showToast('Launching WhatsApp Dialog')" class="bg-accent-emerald/20 hover:bg-accent-emerald/30 text-accent-emerald text-[10px] font-bold px-2.5 py-1 rounded-lg border border-accent-emerald/30 flex items-center gap-1">
+                                        <i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp Chat
+                                    </a>
+                                    <span class="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded-lg">Available</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Support Ticket & Counseling Requests Table -->
+                <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-x-auto space-y-3">
+                    <h3 class="text-sm font-bold text-slate-200">Open Student Counseling Tickets & Inquiries</h3>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-800/60 text-slate-400 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-3">Student Name</th>
+                                <th class="p-3">Phone / Email</th>
+                                <th class="p-3">Course / Stream</th>
+                                <th class="p-3">Query Summary</th>
+                                <th class="p-3">Priority</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 font-bold text-white">Gaurav Patil</td>
+                                <td class="p-3">+91 98234-XXXX</td>
+                                <td class="p-3">NEET UG 2026</td>
+                                <td class="p-3">Guidance regarding Physics score improvement in Grand Tests</td>
+                                <td class="p-3"><span class="bg-rose-500/10 text-rose-400 px-2 py-0.5 rounded text-[10px] font-bold">High Priority</span></td>
+                                <td class="p-3"><span class="bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded text-[10px] font-bold">Pending</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="showToast('Assigning Mentor')" class="px-2.5 py-1 bg-brand-600 text-white font-semibold rounded-lg text-[10px]">Assign Mentor</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 7. STUDENT DETAILS TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-student-details" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Student CRM & Detailed Payment Records</h1>
+                        <p class="text-xs text-slate-400">Deep-dive into student profiles, learning analytics, payment receipts, and account controls.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="showToast('Exporting CSV Student List')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold px-4 py-2 rounded-xl border border-slate-700 flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Management Search & Controls -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" placeholder="Search by Student Name, ID (WM-890), Phone, or Email..." class="w-full bg-slate-900 text-slate-200 text-xs rounded-xl pl-10 pr-4 py-2.5 border border-slate-800 focus:outline-none focus:border-brand-600">
+                    </div>
+                    <select class="bg-slate-900 border border-slate-800 text-xs text-slate-300 rounded-xl px-3 py-2.5 focus:outline-none">
+                        <option>Status: All Active & Paid</option>
+                        <option>Paid Students Only</option>
+                        <option>Free Trial Users</option>
+                        <option>Suspended Accounts</option>
+                    </select>
+                </div>
+
+                <!-- Student Master Table -->
+                <div class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 overflow-x-auto">
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-800/60 text-slate-400 uppercase text-[10px]">
+                            <tr>
+                                <th class="p-3">Student Name & ID</th>
+                                <th class="p-3">Enrolled Course</th>
+                                <th class="p-3">Reg. Date</th>
+                                <th class="p-3">Watch Hours</th>
+                                <th class="p-3">Avg Test Score</th>
+                                <th class="p-3">Total Paid</th>
+                                <th class="p-3">Status</th>
+                                <th class="p-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800">
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 font-bold text-white flex items-center gap-2.5">
+                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Student Avatar" class="w-8 h-8 rounded-xl object-cover ring-2 ring-brand-600/30">
+                                    <div>
+                                        <span class="block">Ananya Kulkarni</span>
+                                        <span class="text-[10px] font-normal text-slate-400">WM-2026-8902 • Pune</span>
+                                    </div>
+                                </td>
+                                <td class="p-3 font-medium text-brand-400">NEET UG Ultimate Masterclass</td>
+                                <td class="p-3">Jan 12, 2026</td>
+                                <td class="p-3 font-semibold text-white">142.5 hrs</td>
+                                <td class="p-3 font-extrabold text-accent-emerald">680 / 720 (94%)</td>
+                                <td class="p-3 font-bold text-white">₹ 14,999</td>
+                                <td class="p-3"><span class="bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20 text-[10px] font-bold">Active & Paid</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="openStudentDrawer('Ananya Kulkarni')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-[11px] font-semibold">View Full Profile</button>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/30">
+                                <td class="p-3 font-bold text-white flex items-center gap-2.5">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Student Avatar" class="w-8 h-8 rounded-xl object-cover ring-2 ring-slate-700">
+                                    <div>
+                                        <span class="block">Rohan Deshmukh</span>
+                                        <span class="text-[10px] font-normal text-slate-400">WM-2026-7811 • Nagpur</span>
+                                    </div>
+                                </td>
+                                <td class="p-3 font-medium text-accent-cyan">MPSC Rajyaseva GS Batch</td>
+                                <td class="p-3">Feb 02, 2026</td>
+                                <td class="p-3 font-semibold text-white">88.0 hrs</td>
+                                <td class="p-3 font-extrabold text-amber-400">410 / 720 (57%)</td>
+                                <td class="p-3 font-bold text-white">₹ 11,499</td>
+                                <td class="p-3"><span class="bg-accent-emerald/10 text-accent-emerald px-2 py-0.5 rounded-full border border-accent-emerald/20 text-[10px] font-bold">Active & Paid</span></td>
+                                <td class="p-3 text-right">
+                                    <button onclick="openStudentDrawer('Rohan Deshmukh')" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-[11px] font-semibold">View Full Profile</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Deep-Dive Interactive Student Drawer Modal -->
+                <div id="studentDrawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end">
+                    <div class="w-full max-w-2xl bg-slate-900 h-full border-l border-slate-800 p-6 overflow-y-auto space-y-6">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white font-extrabold text-lg flex items-center justify-center">AK</div>
+                                <div>
+                                    <h3 id="drawerStudentName" class="text-base font-bold text-white">Ananya Kulkarni</h3>
+                                    <p class="text-xs text-slate-400">ID: WM-2026-8902 • Registered Jan 12, 2026</p>
+                                </div>
+                            </div>
+                            <button onclick="closeStudentDrawer()" class="p-2 bg-slate-800 text-slate-400 hover:text-white rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button>
+                        </div>
+
+                        <!-- Student Details Tab Content inside Drawer -->
+                        <div class="space-y-4 text-xs">
+                            <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-800/40">
+                                <div><span class="text-slate-400 block">Email:</span> <strong class="text-white">ananya.k@gmail.com</strong></div>
+                                <div><span class="text-slate-400 block">Phone:</span> <strong class="text-white">+91 98901-23456</strong></div>
+                                <div><span class="text-slate-400 block">Location:</span> <strong class="text-white">Pune, Maharashtra</strong></div>
+                                <div><span class="text-slate-400 block">Device:</span> <strong class="text-white">Android App v3.8</strong></div>
+                            </div>
+
+                            <h4 class="font-bold text-slate-200">Purchased Courses & Invoices</h4>
+                            <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-700/50 flex justify-between items-center">
+                                <div>
+                                    <span class="font-bold text-white block">NEET UG 2026 Ultimate Biology Masterclass</span>
+                                    <span class="text-[10px] text-slate-400">INV-89021 • Paid via Razorpay</span>
+                                </div>
+                                <span class="text-sm font-bold text-accent-emerald">₹ 14,999</span>
+                            </div>
+
+                            <div class="pt-4 flex justify-end gap-2 border-t border-slate-800">
+                                <button onclick="showToast('Password Reset Link Sent')" class="px-3 py-2 bg-slate-800 text-slate-200 rounded-xl font-semibold">Reset Password</button>
+                                <button onclick="showToast('Account Suspended')" class="px-3 py-2 bg-rose-500/20 text-rose-400 rounded-xl font-semibold">Suspend Student</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- 8. SETTINGS TAB -->
+            <!-- ========================================================= -->
+            <div id="tab-settings" class="tab-content space-y-6">
+                
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-white tracking-tight">Platform Global Settings & Security</h1>
+                        <p class="text-xs text-slate-400">Configure core platform behavior, payment gateways, video watermarking, and admin permissions.</p>
+                    </div>
+                    <button onclick="showToast('All Platform Settings Saved Successfully!')" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-5 py-2 rounded-xl flex items-center gap-2 transition-all shadow-lg shadow-brand-600/30">
+                        <i data-lucide="save" class="w-4 h-4"></i> Save All Settings
+                    </button>
+                </div>
+
+                <!-- Settings Sub Tabs Navigation -->
+                <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto">
+                    <button id="setTab-general" onclick="switchSettingsTab('general')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-brand-400 bg-brand-600/10 border border-brand-500/20">General & Branding</button>
+                    <button id="setTab-appearance" onclick="switchSettingsTab('appearance')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Appearance & Theme</button>
+                    <button id="setTab-video-drm" onclick="switchSettingsTab('video-drm')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Video Protection & DRM</button>
+                    <button id="setTab-payment-gateways" onclick="switchSettingsTab('payment-gateways')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Payments & GST</button>
+                    <button id="setTab-security-roles" onclick="switchSettingsTab('security-roles')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white">Admin Roles & 2FA</button>
+                </div>
+
+                <!-- SETTINGS PANEL 1: GENERAL & BRANDING -->
+                <div id="settings-general" class="p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">General Platform Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Platform Name</label>
+                            <input type="text" value="WithMedicos" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Support Email Address</label>
+                            <input type="email" value="support@withmedicos.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Support Phone / Helpline</label>
+                            <input type="text" value="+91 1800-123-MEDICOS" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Official Address</label>
+                            <input type="text" value="Medical Hub Tower, FC Road, Pune, Maharashtra - 411005" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL 2: APPEARANCE -->
+                <div id="settings-appearance" class="hidden p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">Appearance & Theme Defaults</h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/40">
+                            <div>
+                                <span class="font-bold text-white block">Default Platform Theme</span>
+                                <span class="text-[10px] text-slate-400">Default to Dark Mode for reducing eye strain during night studies</span>
+                            </div>
+                            <button onclick="toggleTheme()" class="px-3 py-1.5 bg-brand-600 text-white rounded-xl text-xs font-semibold">Toggle Mode</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL 3: VIDEO PROTECTION & DRM -->
+                <div id="settings-video-drm" class="hidden p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">Video Security & Screen Recording Protection</h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/40">
+                            <div>
+                                <span class="font-bold text-white block">Dynamic Student Overlay Watermark</span>
+                                <span class="text-[10px] text-slate-400">Displays student phone number and IP address moving randomly on screen to prevent piracy</span>
+                            </div>
+                            <input type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/40">
+                            <div>
+                                <span class="font-bold text-white block">Block Mobile Screen Recording & Screenshots</span>
+                                <span class="text-[10px] text-slate-400">Uses Android FLAG_SECURE & iOS screen shield API</span>
+                            </div>
+                            <input type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL 4: PAYMENTS & GST -->
+                <div id="settings-payment-gateways" class="hidden p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">Payment Gateway Integrations</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-700/50 space-y-2">
+                            <span class="font-bold text-white block">Razorpay Production Key ID</span>
+                            <input type="password" value="rzp_live_9812401298412" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-slate-200">
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-800/40 border border-slate-700/50 space-y-2">
+                            <span class="font-bold text-white block">GST Tax Rate (%)</span>
+                            <input type="text" value="18%" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2 text-slate-200">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS PANEL 5: SECURITY & ROLES -->
+                <div id="settings-security-roles" class="hidden p-5 rounded-2xl glass-panel bg-slate-900/80 border border-slate-800 space-y-4">
+                    <h3 class="text-sm font-bold text-slate-200">Admin Roles & System Logins</h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800/40">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-accent-emerald"></i>
+                                <div>
+                                    <span class="font-bold text-white block">Dr. Arvind Sharma (Super Admin)</span>
+                                    <span class="text-[10px] text-slate-400">Full platform permissions & financial control</span>
+                                </div>
+                            </div>
+                            <span class="bg-brand-600/20 text-brand-400 px-2.5 py-0.5 rounded-full border border-brand-500/20 text-[10px] font-bold">Primary Owner</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer details in Settings -->
+                <div class="p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-xs text-slate-500">
+                    <p>© 2026 WithMedicos Platform Engine. Built with precision for Medical & Competitive Exam Leadership.</p>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+
+    <!-- GLOBAL MODALS CONTAINER -->
+    
+    <!-- 1. ADD COURSE MODAL -->
+    <div id="addCourseModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="book-open" class="w-4 h-4 text-brand-500"></i> Create New Video Course
+                </h3>
+                <button onclick="closeModal('addCourseModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Course Title</label>
+                    <input type="text" placeholder="e.g. NEET UG 2027 Complete Organic Chemistry" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Category</label>
+                        <select class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                            <option>NEET UG</option>
+                            <option>Medical MBBS</option>
+                            <option>Nursing NORCET</option>
+                            <option>MPSC State</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Price (INR)</label>
+                        <input type="text" placeholder="₹ 14,999" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeModal('addCourseModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
+                <button onclick="closeModal('addCourseModal'); showToast('New Course Created Successfully!')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">Create Course</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. UPLOAD VIDEO LECTURE MODAL -->
+    <div id="uploadVideoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="video" class="w-4 h-4 text-accent-cyan"></i> Upload Lecture Video
+                </h3>
+                <button onclick="closeModal('uploadVideoModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Lecture Title</label>
+                    <input type="text" placeholder="e.g. Lec 05: Human Heart & Blood Circulation Dynamics" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                </div>
+                <div class="border-2 border-dashed border-slate-700 hover:border-brand-600 rounded-xl p-6 text-center cursor-pointer transition-all">
+                    <i data-lucide="upload-cloud" class="w-8 h-8 text-brand-500 mx-auto mb-2"></i>
+                    <p class="text-slate-300 font-semibold">Click or Drag MP4 Video File Here</p>
+                    <p class="text-[10px] text-slate-500 mt-1">Supports up to 4K resolution (Max 4GB)</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeModal('uploadVideoModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
+                <button onclick="closeModal('uploadVideoModal'); showToast('Video Upload Started in Background')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">Start Upload</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CREATE TEST MODAL -->
+    <div id="createTestModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="award" class="w-4 h-4 text-accent-emerald"></i> Create Mock Test Series
+                </h3>
+                <button onclick="closeModal('createTestModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Test Title</label>
+                    <input type="text" placeholder="e.g. NEET Grand Mock Test #22" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Total Questions</label>
+                        <input type="number" value="180" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Duration (Minutes)</label>
+                        <input type="number" value="200" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeModal('createTestModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
+                <button onclick="closeModal('createTestModal'); showToast('Mock Test Created Successfully!')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">Publish Test</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CREATE NOTIFICATION MODAL -->
+    <div id="createNotificationModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                    <i data-lucide="bell" class="w-4 h-4 text-amber-400"></i> Quick Send Notification
+                </h3>
+                <button onclick="closeModal('createNotificationModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Title</label>
+                    <input type="text" placeholder="e.g. New Grand Test Live Now!" class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Message</label>
+                    <textarea rows="2" placeholder="Write message..." class="w-full bg-slate-800 border border-slate-700 rounded-xl p-2.5 text-slate-200 focus:outline-none"></textarea>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                <button onclick="closeModal('createNotificationModal')" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold">Cancel</button>
+                <button onclick="closeModal('createNotificationModal'); showToast('Notification Broadcasted!')" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">Send Broadcast</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION FLOATING CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- JAVASCRIPT APP LOGIC -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Section Switching Functionality (STRICT 8 SECTIONS ONLY)
+        function switchSection(sectionId) {
+            // Hide all tab content
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active style from nav items
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach(btn => btn.classList.remove('active-nav-item'));
+
+            // Show targeted section
+            const targetTab = document.getElementById('tab-' + sectionId);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+
+            // Highlight nav item
+            const targetNav = document.getElementById('nav-' + sectionId);
+            if (targetNav) {
+                targetNav.classList.add('active-nav-item');
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Sidebar Toggle for Mobile & Responsive Collapse
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+            sidebar.classList.toggle('hidden');
+        }
+
+        // Theme Toggle (Dark / Light Mode)
+        function toggleTheme() {
+            const html = document.documentElement;
+            const sunIcon = document.getElementById('themeIconSun');
+            const moonIcon = document.getElementById('themeIconMoon');
+
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                showToast('Switched to Light Mode');
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                showToast('Switched to Dark Mode');
+            }
+        }
+
+        // Toast Popup System
+        function showToast(message) {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = "pointer-events-auto flex items-center gap-2.5 bg-slate-900 border border-brand-500/50 text-slate-100 text-xs px-4 py-3 rounded-xl shadow-2xl animate-bounce";
+            toast.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-accent-emerald"></i> <span>${message}</span>`;
+            
+            toastContainer.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Modal Helpers
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if(modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if(modal) modal.classList.add('hidden');
+        }
+
+        // Accordion Toggle helper
+        function toggleAccordion(id) {
+            const element = document.getElementById(id);
+            if(element) element.classList.toggle('hidden');
+        }
+
+        // Mock Test Sub-Tab Switching
+        function switchTestSubTab(subTabId) {
+            const subtabs = ['all-tests', 'question-bank-builder', 'daily-quiz', 'test-analytics'];
+            subtabs.forEach(tab => {
+                document.getElementById('subtab-' + tab).classList.add('hidden');
+                const btn = document.getElementById('testSubTab-' + tab);
+                if(btn) {
+                    btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+                }
+            });
+
+            document.getElementById('subtab-' + subTabId).classList.remove('hidden');
+            const activeBtn = document.getElementById('testSubTab-' + subTabId);
+            if(activeBtn) {
+                activeBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-brand-400 bg-brand-600/10 border border-brand-500/20";
+            }
+        }
+
+        // Settings Sub-Tab Switching
+        function switchSettingsTab(settingId) {
+            const panels = ['general', 'appearance', 'video-drm', 'payment-gateways', 'security-roles'];
+            panels.forEach(p => {
+                document.getElementById('settings-' + p).classList.add('hidden');
+                const btn = document.getElementById('setTab-' + p);
+                if(btn) btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white";
+            });
+
+            document.getElementById('settings-' + settingId).classList.remove('hidden');
+            const activeBtn = document.getElementById('setTab-' + settingId);
+            if(activeBtn) activeBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-brand-400 bg-brand-600/10 border border-brand-500/20";
+        }
+
+        // Dynamic Push Preview Updater
+        function updateNotifPreview() {
+            const title = document.getElementById('notifTitleInput').value;
+            const sub = document.getElementById('notifSubInput').value;
+            document.getElementById('prevNotifTitle').innerText = title || "Notification Title";
+            document.getElementById('prevNotifSub').innerText = sub || "Notification Subtitle";
+        }
+
+        // Student Drawer Controls
+        function openStudentDrawer(name) {
+            document.getElementById('drawerStudentName').innerText = name;
+            document.getElementById('studentDrawer').classList.remove('hidden');
+        }
+
+        function closeStudentDrawer() {
+            document.getElementById('studentDrawer').classList.add('hidden');
+        }
+
+        // CHART.JS INITIALIZATIONS
+        window.onload = function() {
+            
+            // Chart 1: Student Growth Line Chart
+            const ctxGrowth = document.getElementById('studentGrowthChart').getContext('2d');
+            new Chart(ctxGrowth, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Total Enrolled Students',
+                            data: [12000, 15400, 19200, 24000, 29500, 34000, 38200, 41000, 43500, 44200, 44800, 45280],
+                            borderColor: '#2563EB',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2,
+                        },
+                        {
+                            label: 'Active Daily Users',
+                            data: [8000, 11000, 14200, 18000, 22000, 25400, 28000, 29800, 31000, 31500, 31900, 32110],
+                            borderColor: '#06B6D4',
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            borderWidth: 1.5,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Chart 2: Revenue Graph
+            const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+            new Chart(ctxRevenue, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Revenue (Lakhs INR)',
+                        data: [28, 32, 38, 42, 45, 48, 52, 49, 44, 46, 47, 48.2],
+                        backgroundColor: '#10B981',
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 10 } } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Chart 3: Mock Test Difficulty Analytics
+            const ctxMock = document.getElementById('mockTestAnalyticsChart').getContext('2d');
+            new Chart(ctxMock, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Easy Questions (>80% accuracy)', 'Moderate Questions (50-80%)', 'Hard / Tricky Questions (<50%)'],
+                    datasets: [{
+                        data: [45, 35, 20],
+                        backgroundColor: ['#10B981', '#F59E0B', '#F43F5E'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 10 } } } }
+                }
+            });
+        };
+    </script>
+</body>
+</html>
